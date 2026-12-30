@@ -1,8 +1,10 @@
 "use server";
 
+import sharp from "sharp";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/app/lib/supabase/admin";
 import { nextSortOrder, swapSortOrder } from "../reorder";
+import { requireAdmin } from "@/app/lib/requireAdmin";
 
 export type PortfolioFormState = { error?: string } | undefined;
 
@@ -33,16 +35,36 @@ function slugify(input: string): string {
     .replace(/(^-|-$)/g, "");
 }
 
-function revalidatePublic(slug: string) {
+// Decides by the file's real contents, not its name, and stores a compressed
+// copy no larger than any screen needs.
+async function toWebp(file: File): Promise<Buffer | null> {
+  try {
+    const image = sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 80_000_000 });
+    const { format } = await image.metadata();
+    if (!format || !["jpeg", "png", "webp", "heif"].includes(format)) return null;
+    return await image
+      .rotate()
+      .resize({ width: 2000, height: 4000, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 82 })
+      .toBuffer();
+  } catch {
+    return null;
+  }
+}
+
+function revalidatePublic() {
   revalidatePath("/dashboard/content/portfolio");
   revalidatePath("/");
-  revalidatePath(`/projects/${slug}`);
+  revalidatePath("/work");
+  // Every case study links to its neighbours, so all of them may change.
+  revalidatePath("/(site)/projects/[slug]", "page");
 }
 
 export async function savePortfolioProject(
   _prevState: PortfolioFormState,
   formData: FormData
 ): Promise<PortfolioFormState> {
+  await requireAdmin();
   const title = str(formData.get("title"));
   if (!title) {
     return { error: "Title is required." };
@@ -54,11 +76,12 @@ export async function savePortfolioProject(
   let imageUrl = str(formData.get("existing_image_url"));
   const file = formData.get("image");
   if (file instanceof File && file.size > 0) {
-    const ext = file.name.split(".").pop() || "png";
-    const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    const image = await toWebp(file);
+    if (!image) return { error: "That file isn't an image we can use. Upload a JPG, PNG, WebP or AVIF." };
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.webp`;
     const { error: uploadError } = await supabase.storage
       .from("project-images")
-      .upload(path, file, { contentType: file.type || "image/png" });
+      .upload(path, image, { contentType: "image/webp", cacheControl: "31536000" });
     if (uploadError) {
       return { error: `Image upload failed: ${uploadError.message}` };
     }
@@ -99,19 +122,21 @@ export async function savePortfolioProject(
     return { error: error.message };
   }
 
-  revalidatePublic(slug);
+  revalidatePublic();
 }
 
-export async function deletePortfolioProject(id: string, slug: string) {
+export async function deletePortfolioProject(id: string) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("projects").delete().eq("id", id);
-  revalidatePublic(slug);
+  revalidatePublic();
 }
 
-export async function togglePortfolioVisible(id: string, slug: string, visible: boolean) {
+export async function togglePortfolioVisible(id: string, visible: boolean) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("projects").update({ is_visible: visible }).eq("id", id);
-  revalidatePublic(slug);
+  revalidatePublic();
 }
 
 export async function reorderPortfolio(
@@ -119,6 +144,7 @@ export async function reorderPortfolio(
   id: string,
   direction: "up" | "down"
 ) {
+  await requireAdmin();
   const changed = await swapSortOrder("projects", items, id, direction);
-  if (changed) revalidatePublic("");
+  if (changed) revalidatePublic();
 }

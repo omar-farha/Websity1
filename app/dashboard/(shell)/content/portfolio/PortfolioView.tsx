@@ -32,6 +32,7 @@ import {
   savePortfolioProject,
   togglePortfolioVisible,
 } from "./actions";
+import { coverFor } from "@/app/lib/covers";
 import type { PortfolioProject } from "./types";
 
 export default function PortfolioView({
@@ -73,7 +74,7 @@ export default function PortfolioView({
           <Card key={p.id} variant="outlined" sx={{ borderColor: "divider", opacity: p.is_visible ? 1 : 0.5 }}>
             <CardContent sx={{ display: "flex", gap: 2, alignItems: "center" }}>
               <Box sx={{ position: "relative", width: 96, height: 64, flexShrink: 0, borderRadius: 1, overflow: "hidden", bgcolor: "black" }}>
-                <Image src={p.image_url} alt={p.title} fill sizes="96px" style={{ objectFit: "cover" }} />
+                <Image src={coverFor(p.image_url)} alt={p.title} fill sizes="96px" style={{ objectFit: "cover" }} />
               </Box>
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Stack direction="row" spacing={1} alignItems="center">
@@ -105,7 +106,7 @@ export default function PortfolioView({
                 <IconButton
                   size="small"
                   disabled={isPending}
-                  onClick={() => startTransition(() => togglePortfolioVisible(p.id, p.slug, !p.is_visible))}
+                  onClick={() => startTransition(() => togglePortfolioVisible(p.id, !p.is_visible))}
                   title={p.is_visible ? "Hide from site" : "Show on site"}
                 >
                   {p.is_visible ? <Eye size={15} /> : <EyeOff size={15} />}
@@ -119,7 +120,7 @@ export default function PortfolioView({
                   disabled={isPending}
                   onClick={() => {
                     if (confirm(`Delete "${p.title}"? This can't be undone.`)) {
-                      startTransition(() => deletePortfolioProject(p.id, p.slug));
+                      startTransition(() => deletePortfolioProject(p.id));
                     }
                   }}
                 >
@@ -228,7 +229,7 @@ function PortfolioFormDialog({
             <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 0.5 }}>
               {project ? "Replace image (optional)" : "Image"}
             </Typography>
-            <input type="file" name="image" accept="image/*" />
+            <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/avif" />
           </Box>
 
           <Typography variant="subtitle2" sx={{ mt: 1 }}>

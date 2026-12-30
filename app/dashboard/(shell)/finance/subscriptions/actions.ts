@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/app/lib/supabase/admin";
 import type { SubscriptionInterval, SubscriptionStatus } from "./types";
+import { requireAdmin } from "@/app/lib/requireAdmin";
 
 export type SubscriptionFormState = { error?: string } | undefined;
 
@@ -28,6 +29,7 @@ export async function saveSubscription(
   _prevState: SubscriptionFormState,
   formData: FormData
 ): Promise<SubscriptionFormState> {
+  await requireAdmin();
   const name = str(formData.get("name"));
   const category = str(formData.get("category"));
   const cost = num(formData.get("cost"));
@@ -71,12 +73,14 @@ export async function saveSubscription(
 }
 
 export async function setSubscriptionStatus(id: string, status: SubscriptionStatus) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("subscriptions").update({ status }).eq("id", id);
   revalidateAll();
 }
 
 export async function deleteSubscription(id: string) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("subscriptions").delete().eq("id", id);
   revalidateAll();

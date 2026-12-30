@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/app/lib/supabase/admin";
 import { nextSortOrder, swapSortOrder } from "../reorder";
+import { requireAdmin } from "@/app/lib/requireAdmin";
 
 export type ApproachFormState = { error?: string } | undefined;
 
@@ -30,6 +31,7 @@ export async function saveApproachStep(
   _prevState: ApproachFormState,
   formData: FormData
 ): Promise<ApproachFormState> {
+  await requireAdmin();
   const title = str(formData.get("title"));
   const icon = str(formData.get("icon"));
   if (!title || !icon) {
@@ -61,12 +63,14 @@ export async function saveApproachStep(
 }
 
 export async function deleteApproachStep(id: string) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("approach_steps").delete().eq("id", id);
   revalidatePublic();
 }
 
 export async function toggleApproachVisible(id: string, visible: boolean) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("approach_steps").update({ is_visible: visible }).eq("id", id);
   revalidatePublic();
@@ -77,6 +81,7 @@ export async function reorderApproach(
   id: string,
   direction: "up" | "down"
 ) {
+  await requireAdmin();
   const changed = await swapSortOrder("approach_steps", items, id, direction);
   if (changed) revalidatePublic();
 }

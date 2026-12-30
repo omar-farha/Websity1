@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/app/lib/supabase/admin";
 import { nextSortOrder, swapSortOrder } from "../reorder";
+import { requireAdmin } from "@/app/lib/requireAdmin";
 
 export type CategoryFormState = { error?: string } | undefined;
 
@@ -17,12 +18,14 @@ function revalidatePublic() {
   revalidatePath("/dashboard/content/portfolio");
   revalidatePath("/dashboard/leads");
   revalidatePath("/");
+  revalidatePath("/work");
 }
 
 export async function saveCategory(
   _prevState: CategoryFormState,
   formData: FormData
 ): Promise<CategoryFormState> {
+  await requireAdmin();
   const name = str(formData.get("name"));
   if (!name) {
     return { error: "Name is required." };
@@ -66,6 +69,7 @@ export async function saveCategory(
 }
 
 export async function deleteCategory(id: string) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("categories").delete().eq("id", id);
   revalidatePublic();
@@ -76,6 +80,7 @@ export async function reorderCategory(
   id: string,
   direction: "up" | "down"
 ) {
+  await requireAdmin();
   const changed = await swapSortOrder("categories", items, id, direction);
   if (changed) revalidatePublic();
 }

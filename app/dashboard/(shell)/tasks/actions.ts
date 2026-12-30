@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/app/lib/supabase/admin";
 import { logActivity } from "@/app/lib/activityLog";
 import type { TaskPriority, TaskStatus } from "./types";
+import { requireAdmin } from "@/app/lib/requireAdmin";
 
 export type TaskFormState = { error?: string } | undefined;
 
@@ -23,6 +24,7 @@ export async function saveTask(
   _prevState: TaskFormState,
   formData: FormData
 ): Promise<TaskFormState> {
+  await requireAdmin();
   const title = str(formData.get("title"));
   if (!title) {
     return { error: "Task title is required." };
@@ -61,6 +63,7 @@ export async function setTaskStatus(
   clientId: string | null,
   clientProjectId: string | null
 ) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("tasks").update({ status }).eq("id", id);
   await logActivity("task", id, id, `Task marked ${status.replace("_", " ")}`);
@@ -72,6 +75,7 @@ export async function deleteTask(
   clientId: string | null,
   clientProjectId: string | null
 ) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("tasks").delete().eq("id", id);
   await logActivity("task", id, id, "Task deleted");

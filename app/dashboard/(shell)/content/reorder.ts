@@ -1,5 +1,3 @@
-"use server";
-
 import { createAdminClient } from "@/app/lib/supabase/admin";
 
 // Shared by every content type's reordering (Portfolio/Services/FAQs/

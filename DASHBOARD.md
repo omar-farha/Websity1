@@ -21,6 +21,8 @@ A Next.js 15 (App Router, Turbopack) + TypeScript + Tailwind v4 marketing site f
 
 - `app/lib/dashboardAuth.ts` — compares a submitted password against `process.env.DASHBOARD_PASSWORD`. On match, sets a cookie (`dashboard_session`) whose value is an HMAC-SHA256 signature (using `DASHBOARD_SESSION_SECRET`) of a fixed string — this stops anyone from forging the cookie by hand.
 - `middleware.ts` — on every `/dashboard/*` request except `/dashboard/login`, verifies that cookie; redirects to `/dashboard/login` if missing/invalid.
+- `app/lib/dashboardPassword.ts` — once a password is changed under Dashboard > Settings, its hash in `dashboard_credentials` replaces `DASHBOARD_PASSWORD`. Deleting that row brings the env password back.
+- `app/lib/requireAdmin.ts` — every dashboard server action calls this first; add it to any new one.
 - `app/dashboard/login/actions.ts` (`signIn`) — checks the password, sets the cookie, redirects to `/dashboard`.
 - `app/dashboard/actions.ts` (`signOut`) — deletes the cookie.
 - **We tried Supabase Auth first** (email+password via `@supabase/ssr`), then a "hidden fixed email" compromise, then dropped it entirely per your explicit request: *"I don't want Supabase Authentication, I just want a password saved in the code, not in the database."* No trace of the old approach remains (verified by re-reading every auth file).
@@ -50,6 +52,7 @@ A known gotcha already hit and fixed: `@supabase/supabase-js` initializes a Real
 Canonical schema: `supabase/schema.sql`. Incremental changes already applied to the live database live in `supabase/migrations/` (run in order):
 - `001_add_client_status.sql` — adds `clients.status`.
 - `002_client_project_details.sql` — adds `clients.start_date`, `end_date`, `website_type`, `cost`, `paid_amount`.
+- `018_site_settings.sql` — adds `site_settings` (Meta/TikTok pixel IDs) and `dashboard_credentials` (password hash). **Run this one by hand in the Supabase SQL editor**; until then the Settings page can't save.
 
 `schema.sql` itself has already been updated to include all of the above, so a **fresh** project only needs `schema.sql` + `seed.sql` — the migration files are only needed to catch up a database that was set up before that column existed.
 

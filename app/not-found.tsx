@@ -1,24 +1,25 @@
 import Link from "next/link";
+import SiteLayout from "./(site)/layout";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-neutral-950 text-white flex flex-col items-center justify-center px-6 text-center">
-      <p className="text-sm font-medium text-[#0fd8d7] tracking-widest uppercase">
-        404
-      </p>
-      <h1 className="mt-4 text-3xl md:text-5xl font-medium tracking-tight">
-        This page doesn&apos;t exist
-      </h1>
-      <p className="mt-4 text-white/60 max-w-md">
-        The page you&apos;re looking for may have been moved or removed.
-        Let&apos;s get you back on track.
-      </p>
-      <Link
-        href="/"
-        className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#0fd8d7] hover:bg-[#0bc5c4] text-neutral-950 font-semibold h-12 px-6 transition-colors"
-      >
-        Back to homepage
-      </Link>
-    </div>
+    <SiteLayout>
+      <section className="flex min-h-[88svh] flex-col justify-center px-5 py-32 md:px-10">
+        <div className="mx-auto w-full max-w-[1520px]">
+          <h1 className="wide max-w-[14ch] text-[clamp(2.75rem,8vw,8rem)]">This door leads nowhere.</h1>
+          <p className="mt-6 max-w-[44ch] text-lg text-bone/80">
+            The page may have moved, or the address has a typo. Everything we&apos;ve built is still one click away.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/work" className="btn btn-primary cut">
+              See all projects
+            </Link>
+            <Link href="/" className="btn btn-quiet cut">
+              Go to the homepage
+            </Link>
+          </div>
+        </div>
+      </section>
+    </SiteLayout>
   );
 }

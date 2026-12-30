@@ -25,6 +25,7 @@ import {
   Search,
   Inbox,
   LogOut,
+  Settings,
   Menu as MenuIcon,
 } from "lucide-react";
 import { signOut } from "@/app/dashboard/actions";
@@ -41,6 +42,7 @@ const navItems = [
   { label: "Finance", href: "/dashboard/finance", icon: Wallet, ready: true },
   { label: "Follow-ups", href: "/dashboard/follow-ups", icon: BellRing, ready: true },
   { label: "Content", href: "/dashboard/content", icon: FileText, ready: true },
+  { label: "Settings", href: "/dashboard/settings", icon: Settings, ready: true },
 ];
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {

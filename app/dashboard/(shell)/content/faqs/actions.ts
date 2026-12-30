@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/app/lib/supabase/admin";
 import { nextSortOrder, swapSortOrder } from "../reorder";
+import { requireAdmin } from "@/app/lib/requireAdmin";
 
 export type FaqFormState = { error?: string } | undefined;
 
@@ -21,6 +22,7 @@ export async function saveFaq(
   _prevState: FaqFormState,
   formData: FormData
 ): Promise<FaqFormState> {
+  await requireAdmin();
   const question = str(formData.get("question"));
   const answer = str(formData.get("answer"));
   if (!question || !answer) {
@@ -48,12 +50,14 @@ export async function saveFaq(
 }
 
 export async function deleteFaq(id: string) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("faqs").delete().eq("id", id);
   revalidatePublic();
 }
 
 export async function toggleFaqVisible(id: string, visible: boolean) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("faqs").update({ is_visible: visible }).eq("id", id);
   revalidatePublic();
@@ -64,6 +68,7 @@ export async function reorderFaq(
   id: string,
   direction: "up" | "down"
 ) {
+  await requireAdmin();
   const changed = await swapSortOrder("faqs", items, id, direction);
   if (changed) revalidatePublic();
 }

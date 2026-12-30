@@ -1,12 +1,20 @@
 import Box from "@mui/material/Box";
+import { requireAdmin } from "@/app/lib/requireAdmin";
 import DashboardSidebar from "./DashboardSidebar";
 import "./shellBackground.css";
 
-export default function DashboardShellLayout({
+// Always read live data. Without this Next prerenders the dashboard at build
+// time, and new leads from the website stay invisible until something else
+// happens to refresh the page.
+export const dynamic = "force-dynamic";
+
+export default async function DashboardShellLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  await requireAdmin();
+
   return (
     <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, minHeight: "100dvh" }}>
       <div className="dashboard-aurora">

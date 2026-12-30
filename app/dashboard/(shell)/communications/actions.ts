@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/app/lib/supabase/admin";
 import { logActivity } from "@/app/lib/activityLog";
 import type { CommunicationType } from "./types";
+import { requireAdmin } from "@/app/lib/requireAdmin";
 
 export type CommunicationFormState = { error?: string } | undefined;
 
@@ -17,6 +18,7 @@ export async function logCommunication(
   _prevState: CommunicationFormState,
   formData: FormData
 ): Promise<CommunicationFormState> {
+  await requireAdmin();
   const clientId = str(formData.get("client_id"));
   const type = str(formData.get("type")) as CommunicationType | null;
   const contactedAt = str(formData.get("contacted_at"));
@@ -44,6 +46,7 @@ export async function logCommunication(
 }
 
 export async function deleteCommunication(id: string, clientId: string) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("communications").delete().eq("id", id);
   revalidatePath(`/dashboard/clients/${clientId}`);

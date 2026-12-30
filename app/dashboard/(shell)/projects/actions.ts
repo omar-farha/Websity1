@@ -6,6 +6,7 @@ import { createAdminClient } from "@/app/lib/supabase/admin";
 import { logActivity } from "@/app/lib/activityLog";
 import type { ProjectStatus } from "./types";
 import type { WebsiteType } from "../clients/types";
+import { requireAdmin } from "@/app/lib/requireAdmin";
 
 export type ProjectFormState = { error?: string } | undefined;
 
@@ -26,6 +27,7 @@ export async function saveProject(
   _prevState: ProjectFormState,
   formData: FormData
 ): Promise<ProjectFormState> {
+  await requireAdmin();
   const name = str(formData.get("name"));
   const clientId = str(formData.get("client_id"));
 
@@ -123,6 +125,7 @@ export async function saveProject(
 }
 
 export async function deleteProject(id: string, clientId: string) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("client_projects").delete().eq("id", id);
   await logActivity("client_project", id, id, "Project deleted");
@@ -142,6 +145,7 @@ export async function recordPayment(
   _prevState: PaymentFormState,
   formData: FormData
 ): Promise<PaymentFormState> {
+  await requireAdmin();
   const clientProjectId = str(formData.get("client_project_id"));
   const amount = num(formData.get("amount"));
   const occurredOn = str(formData.get("occurred_on"));
@@ -172,6 +176,7 @@ export async function updateClientPayment(
   _prevState: PaymentFormState,
   formData: FormData
 ): Promise<PaymentFormState> {
+  await requireAdmin();
   const transactionId = str(formData.get("transaction_id"));
   const clientProjectId = str(formData.get("client_project_id"));
   const amount = num(formData.get("amount"));
@@ -200,6 +205,7 @@ export async function updateClientPayment(
 }
 
 export async function deleteClientPayment(transactionId: string, clientProjectId: string) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.rpc("delete_payment", { p_transaction_id: transactionId });
   await logActivity("client_project", clientProjectId, transactionId, "Payment deleted");

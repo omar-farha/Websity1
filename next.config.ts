@@ -10,7 +10,17 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "4.5mb",
     },
   },
+  async headers() {
+    return ["/scene/:path*", "/projects/shots/:path*", "/projects/covers/:path*"].map((source) => ({
+      source,
+      headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }],
+    }));
+  },
   images: {
+    // Uploads get a new file name every time, so optimised copies never go
+    // stale; keeping them a month avoids paying to resize them again.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
+    formats: ["image/webp"],
     remotePatterns: [
       {
         protocol: "https",

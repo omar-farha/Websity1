@@ -2,6 +2,8 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { checkDashboardPassword } from "@/app/lib/dashboardPassword";
+import { allowRequest } from "@/app/lib/rateLimit";
 import {
   DASHBOARD_SESSION_COOKIE,
   createSessionCookieValue,
@@ -19,8 +21,15 @@ export async function signIn(
     return { error: "Enter your password." };
   }
 
-  if (password !== process.env.DASHBOARD_PASSWORD) {
-    return { error: "Incorrect password." };
+  if (!(await allowRequest("login", 10, 15 * 60_000))) {
+    return { error: "Too many attempts. Wait 15 minutes and try again." };
+  }
+
+  try {
+    if (!(await checkDashboardPassword(password))) return { error: "Incorrect password." };
+  } catch (error) {
+    console.error(error);
+    return { error: "The database couldn't be reached. Try again in a moment." };
   }
 
   const cookieStore = await cookies();

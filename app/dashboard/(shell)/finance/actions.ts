@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/app/lib/supabase/admin";
 import { logActivity } from "@/app/lib/activityLog";
 import type { RecurringInterval, TransactionType } from "./types";
+import { requireAdmin } from "@/app/lib/requireAdmin";
 
 export type TransactionFormState = { error?: string } | undefined;
 
@@ -23,6 +24,7 @@ export async function saveTransaction(
   _prevState: TransactionFormState,
   formData: FormData
 ): Promise<TransactionFormState> {
+  await requireAdmin();
   const amountStr = str(formData.get("amount"));
   const category = str(formData.get("category"));
   const occurredOn = str(formData.get("occurred_on"));
@@ -84,6 +86,7 @@ export async function saveTransaction(
 }
 
 export async function deleteTransaction(id: string) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("transactions").delete().eq("id", id);
   await logActivity("transaction", id, id, "Transaction deleted");

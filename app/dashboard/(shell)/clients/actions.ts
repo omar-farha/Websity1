@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createAdminClient } from "@/app/lib/supabase/admin";
 import { logActivity } from "@/app/lib/activityLog";
 import type { ClientStatus, WebsiteType } from "./types";
+import { requireAdmin } from "@/app/lib/requireAdmin";
 
 export type ClientFormState = { error?: string } | undefined;
 
@@ -18,6 +19,7 @@ export async function saveClient(
   _prevState: ClientFormState,
   formData: FormData
 ): Promise<ClientFormState> {
+  await requireAdmin();
   const name = str(formData.get("name"));
   if (!name) {
     return { error: "Name is required." };
@@ -54,6 +56,7 @@ export async function saveClient(
 }
 
 export async function deleteClient(id: string) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("clients").delete().eq("id", id);
   await logActivity("client", id, id, "Client deleted");

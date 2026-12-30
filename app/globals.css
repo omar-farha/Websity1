@@ -1,14 +1,21 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
-/* This site is dark-only by design — every section hardcodes dark-theme
-   colors (bg-neutral-950, text-white, etc.) with no light variant, so the
-   background must stay dark regardless of the visitor's OS/browser color
-   scheme. Previously this only applied under `prefers-color-scheme: dark`,
-   which left a stray white background behind any section (e.g. Projects)
-   that didn't set its own explicit bg on a light-mode system. */
+/* Public-site palette. */
+@theme {
+  --color-ink: #05090c;
+  --color-navy: #08151b;
+  --color-teal: #0fc6c5;
+  --color-cyan: #45f5ed;
+  --color-bone: #f3f7f7;
+  --color-smoke: #8b9a9e;
+  --color-line: #1a2b32;
+}
+
+/* The site is dark only, whatever the visitor's system setting. */
 :root {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background: #05090c;
+  --foreground: #f3f7f7;
   color-scheme: dark;
 }
 
@@ -18,96 +25,236 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* The navbar is fixed and floats as a pill (it doesn't span the full
-   width), so jumping to an anchor link needs just enough top margin to
-   clear the pill itself — not the full layout gutter reserved for it,
-   which would leave a gap that lets the previous section's content peek
-   out from around the pill's rounded corners. */
-#projects,
-#Approach,
-#faqs,
-#contact {
-  scroll-margin-top: 84px;
+/* ---------- public site ---------- */
+
+.site {
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-variation-settings: "wdth" 100;
 }
 
-@media (min-width: 1024px) {
-  #projects,
-  #Approach,
-  #faqs,
-  #contact {
-    scroll-margin-top: 112px;
-  }
+/* Archivo's expanded cut carries all display type. */
+.wide {
+  font-variation-settings: "wdth" 125;
+  font-weight: 640;
+  letter-spacing: -0.035em;
+  line-height: 0.96;
+  text-wrap: balance;
+}
+.semi-wide {
+  font-variation-settings: "wdth" 112;
+  font-weight: 600;
+  letter-spacing: -0.018em;
 }
 
-@keyframes infinite-scroll {
+.site :focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 3px;
+}
+
+/* The doorways' cut corners, reused on every framed surface and button. */
+.cut {
+  --cut: 12px;
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut)
+  );
+}
+.cut-lg {
+  --cut: clamp(14px, 2vw, 28px);
+}
+
+/* A clip-path also clips outlines, so cut elements draw focus inside. */
+.site .cut:focus-visible {
+  outline-offset: -5px;
+}
+
+.btn {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.75rem;
+  font-weight: 600;
+  text-align: center;
+  transition: background-color 0.3s, color 0.3s;
+}
+.btn-primary {
+  background: var(--color-teal);
+  color: var(--color-ink);
+}
+.btn-primary:hover {
+  background: var(--color-cyan);
+}
+.site .btn-primary:focus-visible {
+  outline-color: var(--color-ink);
+}
+.btn-quiet {
+  background: rgb(243 247 247 / 0.1);
+  color: var(--color-bone);
+}
+.btn-quiet:hover {
+  background: rgb(243 247 247 / 0.2);
+}
+
+.link {
+  text-decoration: underline;
+  text-decoration-color: rgb(15 198 197 / 0.6);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: color 0.2s, text-decoration-color 0.2s;
+}
+.link:hover {
+  color: var(--color-cyan);
+  text-decoration-color: currentColor;
+}
+
+/* A doorway drawn in CSS: used wherever the 3D one can't be. */
+.doorway {
+  position: relative;
+  padding: clamp(8px, 1.1vw, 16px);
+  background: linear-gradient(160deg, #1b2a30, #0a1216 55%);
+}
+.doorway::before {
+  content: "";
+  position: absolute;
+  inset: clamp(5px, 0.7vw, 11px);
+  background: var(--color-teal);
+  box-shadow: 0 0 40px 6px rgb(15 198 197 / 0.45);
+}
+.doorway > * {
+  position: relative;
+}
+
+/* One entrance on the page: the headline rises into place. */
+@keyframes rise {
   from {
-    transform: translateX(0);
+    transform: translateY(105%);
   }
-  to {
-    transform: translateX(-50%);
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+.rise {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.rise > span {
+  display: block;
+  animation: rise 1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.appear {
+  animation: appear 0.9s ease-out backwards;
+}
+
+/* The process doorways light up one after another as they scroll in. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes light-up {
+      from {
+        opacity: 0.25;
+      }
+    }
+    .light-up {
+      animation: light-up linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 38%;
+    }
   }
 }
 
-.animate-infinite-scroll {
-  animation: infinite-scroll 25s linear infinite;
+.field {
+  width: 100%;
+  min-height: 52px;
+  border: 1px solid #2c4048;
+  background: var(--color-ink);
+  padding: 0.75rem 1rem;
+  color: var(--color-bone);
+  transition: border-color 0.2s;
 }
-.animate-infinite-scroll:hover {
-  animation-play-state: paused;
+.field:hover {
+  border-color: #48626b;
+}
+.field:focus {
+  border-color: var(--color-teal);
+}
+.field[aria-invalid="true"] {
+  border-color: #ff8d7a;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* The navbar is fixed, so jumping to an anchor needs room to clear it. */
+[data-anchor] {
+  scroll-margin-top: 72px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-infinite-scroll {
+  .rise > span,
+  .appear {
     animation: none;
   }
-}
-.services_titles {
-  position: relative;
-  text-align: center;
-  /* margin-bottom: 2rem; */
-  max-width: 700px;
-  width: 100%;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.services_titles h2 {
-  background: linear-gradient(to right, #0fd8d7 0, #ddd 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  display: inline-flex;
-  gap: 0.5rem;
-  margin-bottom: 0;
-}
-
-@media (min-width: 768px) {
-  .services_titles {
-    margin-bottom: 3rem;
+  .site *,
+  .site *::before {
+    transition-duration: 0.01ms !important;
   }
 }
 
 /* For WebKit browsers (Chrome, Safari, Edge) */
 ::-webkit-scrollbar {
-  width: 12px; /* width of vertical scrollbar */
-  height: 12px; /* height of horizontal scrollbar */
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #104f4f; /* dark teal background for track */
-  border-radius: 6px;
+  background: #05090c;
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #0fd8d7; /* teal color for the draggable part */
+  background-color: #14343a;
   border-radius: 6px;
-  border: 3px solid #104f4f; /* padding around thumb */
+  border: 2px solid #05090c;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #08c3c2; /* darker teal on hover */
+  background-color: #0fc6c5;
 }
 
 /* Firefox scrollbar styling */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #0fd8d7 #000000;
+  scrollbar-color: #14343a #05090c;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-hint {
+    animation: scroll-hint 2.2s cubic-bezier(0.7, 0, 0.3, 1) 4;
+  }
+}
+@keyframes scroll-hint {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(200%);
+  }
+}
+
+/* Without the canvas, the finale shows a still of the last doorway. */
+[data-journey="off"] ~ .finale .finale-still {
+  display: block;
 }

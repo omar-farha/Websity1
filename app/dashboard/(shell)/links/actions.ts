@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/app/lib/supabase/admin";
 import type { LinkCategory } from "./types";
+import { requireAdmin } from "@/app/lib/requireAdmin";
 
 export type LinkFormState = { error?: string } | undefined;
 
@@ -21,6 +22,7 @@ export async function addLink(
   _prevState: LinkFormState,
   formData: FormData
 ): Promise<LinkFormState> {
+  await requireAdmin();
   const label = str(formData.get("label"));
   const url = str(formData.get("url"));
   const category = str(formData.get("category")) as LinkCategory | null;
@@ -55,6 +57,7 @@ export async function deleteLink(
   clientId: string | null,
   clientProjectId: string | null
 ) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("links").delete().eq("id", id);
   revalidateParents(clientId, clientProjectId);

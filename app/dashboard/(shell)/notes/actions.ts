@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/app/lib/supabase/admin";
 import { logActivity } from "@/app/lib/activityLog";
+import { requireAdmin } from "@/app/lib/requireAdmin";
 
 export type NoteFormState = { error?: string } | undefined;
 
@@ -26,6 +27,7 @@ export async function addNote(
   _prevState: NoteFormState,
   formData: FormData
 ): Promise<NoteFormState> {
+  await requireAdmin();
   const body = str(formData.get("body"));
   if (!body) {
     return { error: "Note can't be empty." };
@@ -68,6 +70,7 @@ export async function deleteNote(
   clientProjectId: string | null,
   leadId: string | null = null
 ) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("notes").delete().eq("id", id);
   revalidateParents(clientId, clientProjectId, leadId);

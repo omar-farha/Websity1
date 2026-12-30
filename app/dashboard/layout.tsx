@@ -1,7 +1,8 @@
 import ThemeRegistry from "./ThemeRegistry";
 
 export const metadata = {
-  title: "Dashboard — Websity",
+  title: { absolute: "Dashboard — Websity" },
+  robots: { index: false },
 };
 
 export default function DashboardRootLayout({

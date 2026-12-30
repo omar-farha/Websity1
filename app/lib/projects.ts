@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { coverFor } from "@/app/lib/covers";
 import { createClient } from "@/app/lib/supabase/server";
 
 export type Testimonial = {
@@ -19,6 +21,7 @@ export type Project = {
   image_url: string;
   live_url: string | null;
   featured: boolean;
+  gallery: string[];
   testimonial: Testimonial;
 };
 
@@ -34,11 +37,15 @@ type ProjectRow = {
   image_url: string;
   live_url: string | null;
   featured: boolean | null;
+  gallery_urls: string[] | null;
   testimonial_name: string;
   testimonial_role: string;
   testimonial_rating: number;
   testimonial_quote: string;
 };
+
+const COLUMNS =
+  "slug,title,role,year,tagline,description,tags,stack,image_url,live_url,featured,gallery_urls,testimonial_name,testimonial_role,testimonial_rating,testimonial_quote";
 
 function mapRow(row: ProjectRow): Project {
   return {
@@ -50,9 +57,10 @@ function mapRow(row: ProjectRow): Project {
     description: row.description,
     tags: row.tags ?? [],
     stack: row.stack ?? [],
-    image_url: row.image_url,
-    live_url: row.live_url,
+    image_url: coverFor(row.image_url),
+    live_url: /^https?:\/\//i.test(row.live_url ?? "") ? row.live_url : null,
     featured: row.featured ?? false,
+    gallery: row.gallery_urls ?? [],
     testimonial: {
       name: row.testimonial_name,
       role: row.testimonial_role,
@@ -62,11 +70,13 @@ function mapRow(row: ProjectRow): Project {
   };
 }
 
-export async function getVisibleProjects(): Promise<Project[]> {
+// Cached per request: metadata, the page body and its neighbours all read the
+// same list.
+export const getVisibleProjects = cache(async (): Promise<Project[]> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("projects")
-    .select("*")
+    .select(COLUMNS)
     .eq("is_visible", true)
     .order("sort_order", { ascending: true });
 
@@ -76,29 +86,5 @@ export async function getVisibleProjects(): Promise<Project[]> {
   }
 
   return (data as ProjectRow[]).map(mapRow);
-}
+});
 
-export async function getProjectBySlug(slug: string): Promise<Project | null> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("projects")
-    .select("*")
-    .eq("slug", slug)
-    .eq("is_visible", true)
-    .single();
-
-  if (error || !data) return null;
-  return mapRow(data as ProjectRow);
-}
-
-export async function getAllVisibleSlugs(): Promise<string[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("projects").select("slug").eq("is_visible", true);
-
-  if (error || !data) {
-    if (error) console.warn("Failed to load project slugs:", error.message);
-    return [];
-  }
-
-  return data.map((row) => row.slug);
-}

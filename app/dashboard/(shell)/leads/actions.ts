@@ -5,6 +5,7 @@ import { createAdminClient } from "@/app/lib/supabase/admin";
 import { logActivity } from "@/app/lib/activityLog";
 import type { WebsiteType } from "../clients/types";
 import type { LeadStatus } from "./types";
+import { requireAdmin } from "@/app/lib/requireAdmin";
 
 function str(value: FormDataEntryValue | null): string | null {
   if (typeof value !== "string") return null;
@@ -20,12 +21,14 @@ function num(value: FormDataEntryValue | null): number | null {
 }
 
 export async function updateLeadStatus(id: string, status: LeadStatus) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("leads").update({ status }).eq("id", id);
   revalidatePath("/dashboard/leads");
 }
 
 export async function deleteLead(id: string) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("leads").delete().eq("id", id);
   revalidatePath("/dashboard/leads");
@@ -39,6 +42,7 @@ export async function createLead(
   _prevState: LeadFormState,
   formData: FormData
 ): Promise<LeadFormState> {
+  await requireAdmin();
   const name = str(formData.get("name"));
   const phone = str(formData.get("phone"));
   const category = str(formData.get("category"));
@@ -85,6 +89,7 @@ export async function convertLeadToClient(
   _prevState: ConvertLeadState,
   formData: FormData
 ): Promise<ConvertLeadState> {
+  await requireAdmin();
   const leadId = str(formData.get("lead_id"));
   const name = str(formData.get("name"));
   const phone = str(formData.get("phone"));

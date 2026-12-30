@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/app/lib/supabase/admin";
+import { requireAdmin } from "@/app/lib/requireAdmin";
 
 export type BudgetFormState = { error?: string } | undefined;
 
@@ -11,6 +12,7 @@ function revalidateAll() {
 }
 
 export async function setBudget(category: string, monthlyLimit: number): Promise<BudgetFormState> {
+  await requireAdmin();
   if (!Number.isFinite(monthlyLimit) || monthlyLimit < 0) {
     return { error: "Enter a valid amount." };
   }
@@ -28,6 +30,7 @@ export async function setBudget(category: string, monthlyLimit: number): Promise
 }
 
 export async function clearBudget(category: string) {
+  await requireAdmin();
   const supabase = createAdminClient();
   await supabase.from("budgets").delete().eq("category", category);
   revalidateAll();
