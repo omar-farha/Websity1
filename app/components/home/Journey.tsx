@@ -9,7 +9,7 @@ import type { WorkItem } from "@/app/lib/portfolio";
 import { walkInSteps } from "./hallSteps";
 import ScenePoster from "./ScenePoster";
 
-/** What the page asks of a 3D scene; the halls and the city all answer it. */
+/** What the page asks of a 3D scene; both halls answer it. */
 type Experience = {
   prepare(): Promise<void>;
   resize(): void;
@@ -20,7 +20,7 @@ type Experience = {
   setVisible(visible: boolean): void;
   enter(index: number, done: () => void): void;
 };
-type SceneName = "hall" | "hall-black" | "city";
+type SceneName = "hall" | "hall-black";
 
 type SceneOptions = Omit<ExperienceOptions, "quality">;
 
@@ -35,10 +35,6 @@ async function loadScene(scene: SceneName): Promise<((options: SceneOptions) => 
   }
   const quality = (await import("@/app/experience/quality")).pickQuality();
   if (!quality) return null;
-  if (scene === "city") {
-    const { City } = await import("@/app/city/City");
-    return (options) => new City({ ...options, quality });
-  }
   const { Experience: Hall } = await import("@/app/experience/Experience");
   return (options) => new Hall({ ...options, quality });
 }
@@ -257,7 +253,7 @@ export default function Journey({
   return (
     <div data-journey={status}>
       <div className="fixed inset-x-0 top-0 h-lvh" aria-hidden>
-        <ScenePoster name={({ hall: "hero", "hall-black": "black-hero", city: "city" } as const)[scene]} priority />
+        <ScenePoster name={scene === "hall-black" ? "black-hero" : "hero"} priority />
         <canvas
           ref={canvasRef}
           className={`absolute inset-0 h-full w-full transition-opacity duration-1000 ${

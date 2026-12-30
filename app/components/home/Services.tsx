@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { CITY_VISUALS, BLACK_VISUALS, VISUALS } from "./ServiceVisuals";
+import { BLACK_VISUALS, VISUALS } from "./ServiceVisuals";
 
 const SERVICES = [
   { title: "Website Design", text: "A look that belongs to you, drawn screen by screen before any code is written." },
@@ -15,8 +15,8 @@ const SERVICES = [
 /** Six capabilities, one stage. Scrolling walks through them on every screen:
  * the stage sits beside the list on wide ones and stays above it on phones.
  * Hovering, focusing or tapping a service picks it directly. */
-export default function Services({ scene = "hall" }: { scene?: "hall" | "hall-black" | "city" }) {
-  const visuals = { hall: VISUALS, city: CITY_VISUALS, "hall-black": BLACK_VISUALS }[scene];
+export default function Services({ scene = "hall" }: { scene?: "hall" | "hall-black" }) {
+  const visuals = scene === "hall-black" ? BLACK_VISUALS : VISUALS;
   const [active, setActive] = useState(0);
   const id = useId();
   const sectionRef = useRef<HTMLElement>(null);

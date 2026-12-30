@@ -110,6 +110,65 @@ body {
   outline-offset: -5px;
 }
 
+/* The city, by day: painted card under a pale sky. */
+.site:has(.city),
+[data-look="city"] .site {
+  --color-paper: #f3f9f8;
+  --color-mist: #dcebeb;
+  --color-smoke: #485c62;
+  --color-line: #bed3d4;
+  --color-deep: #04696b;
+}
+/* And by night, when the visitor turns the lights on. */
+[data-night] .site:has(.city),
+[data-night][data-look="city"] .site {
+  --color-paper: #08141a;
+  --color-mist: #0c1c23;
+  --color-ink: #f0f7f7;
+  --color-smoke: #93a7ac;
+  --color-line: #1e343c;
+  --color-deep: #45f5ed;
+  --color-alert: #ff9d8c;
+  --frame: linear-gradient(160deg, #1b2a30, #0a1216 55%);
+  color-scheme: dark;
+}
+[data-night][data-look="city"],
+[data-night]:has(.city) {
+  background: #08141a;
+  scrollbar-color: #1f4148 #08141a;
+}
+.glass {
+  background: color-mix(in srgb, var(--color-paper) 58%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, white 60%, transparent);
+  border-radius: 26px;
+  box-shadow: 0 24px 70px -20px rgb(6 48 54 / 0.35);
+}
+[data-night] .glass {
+  background: color-mix(in srgb, var(--color-paper) 58%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4) brightness(0.65);
+  border-color: rgb(140 235 235 / 0.2);
+  box-shadow: 0 24px 80px -20px rgb(0 0 0 / 0.7);
+}
+/* Paints first, and stays when 3D cannot run. Only the one in use loads. */
+.city-still {
+  background: #cfe6e8 url("/scene/town-day-wide.webp") center / cover;
+}
+[data-night] .city-still {
+  background: #061219 url("/scene/town-night-wide.webp") center / cover;
+}
+@media (max-aspect-ratio: 17/20) {
+  .city-still {
+    background-image: url("/scene/town-day-tall.webp");
+  }
+  [data-night] .city-still {
+    background-image: url("/scene/town-night-tall.webp");
+  }
+}
+[data-journey]:not([data-journey="off"]) .only-still {
+  display: none;
+}
+
 /* The city design is made of card and paper: soft corners instead of cut ones. */
 :is(.city, [data-look="city"]) .cut {
   clip-path: none;

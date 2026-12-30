@@ -10,8 +10,8 @@ const glide = (t: number) => 1 - Math.pow(1 - t, 2.8);
 
 /** Inside the hall one gesture is one move: a wheel turn, swipe or key press
  * walks to the next doorway and stops there. From the end of the hall down,
- * the page scrolls normally. */
-export function walkInSteps() {
+ * the page scrolls normally. `clear` is the room the last stop leaves on top. */
+export function walkInSteps({ clear = NAVBAR } = {}) {
   let stops: number[] = [];
   let raf = 0;
   let lastWheel = 0;
@@ -35,7 +35,7 @@ export function walkInSteps() {
       fits && chapters.length > 2
         ? chapters.map((el) => {
             const top = Math.round(el.getBoundingClientRect().top + window.scrollY);
-            return Number(el.dataset.chapter) === 4 ? top - NAVBAR : top;
+            return Number(el.dataset.chapter) === 4 ? top - clear : top;
           })
         : [];
   };

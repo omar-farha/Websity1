@@ -163,19 +163,5 @@ function Experiences({ black = false }: { black?: boolean }) {
 
 const BlackHall = () => <Experiences black />;
 
-/** A piece of the model city, held up like a board. */
-function CityBoard() {
-  return (
-    <Set>
-      <Screen
-        src="/scene/white-city-wide.webp"
-        sizes="40vw"
-        className="left-[10%] top-[18%] aspect-[16/10] w-[82%] [transform:rotateX(24deg)_rotateZ(-7deg)]"
-      />
-    </Set>
-  );
-}
-
-export const CITY_VISUALS = [Design, Development, Commerce, Platforms, Dashboards, CityBoard];
 export const BLACK_VISUALS = [Design, Development, Commerce, Platforms, Dashboards, BlackHall];
 export const VISUALS = [Design, Development, Commerce, Platforms, Dashboards, Experiences];

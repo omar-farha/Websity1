@@ -1,5 +1,5 @@
 /** A still of the 3D hall. It paints first, and stays when 3D can't run. */
-export default function ScenePoster({ name, priority = false }: { name: "hero" | "door" | "city" | "city-plot" | "black-hero" | "black-door"; priority?: boolean }) {
+export default function ScenePoster({ name, priority = false }: { name: "hero" | "door" | "black-hero" | "black-door"; priority?: boolean }) {
   const file = name.startsWith("black-") ? name : `white-${name}`;
   return (
     <picture>

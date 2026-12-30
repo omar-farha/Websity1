@@ -3,13 +3,13 @@ import { getVisibleFaqs } from "@/app/lib/faqs";
 import { INSTAGRAM_URL, LINKEDIN_URL, PHONE_DISPLAY, WHATSAPP_URL } from "@/app/lib/site";
 import ContactForm from "./ContactForm";
 
-export default async function Contact() {
+export default async function Contact({ glass = false }: { glass?: boolean }) {
   const [categories, faqs] = await Promise.all([getCategoryNames(), getVisibleFaqs()]);
 
   return (
-    <section id="contact" data-anchor className="relative z-10 bg-mist px-5 py-20 md:px-10 md:py-28">
-      <div className="mx-auto grid max-w-[1520px] gap-x-20 gap-y-16 lg:grid-cols-[1fr_1.15fr]">
-        <div>
+    <section id="contact" data-anchor className={`relative z-10 px-5 py-20 md:px-10 md:py-28 ${glass ? "pointer-events-auto" : "bg-mist"}`}>
+      <div className={`mx-auto grid max-w-[1520px] gap-y-16 lg:grid-cols-[1fr_1.15fr] ${glass ? "gap-x-8 max-lg:gap-y-5" : "gap-x-20"}`}>
+        <div className={glass ? "glass self-start p-6 md:p-10" : undefined}>
           <h2 className="wide text-[clamp(2.25rem,4.6vw,4.75rem)]">Tell us about your project</h2>
           <p className="mt-5 max-w-[42ch] text-lg leading-snug text-ink/80">
             Fill in the form and we&apos;ll get back to you. If you&apos;d rather talk now, message us.
@@ -45,7 +45,7 @@ export default async function Contact() {
         <ContactForm categories={categories} />
 
         {faqs.length > 0 && (
-          <div className="lg:hidden">
+          <div className={`lg:hidden ${glass ? "glass p-6" : ""}`}>
             <Faqs faqs={faqs} />
           </div>
         )}

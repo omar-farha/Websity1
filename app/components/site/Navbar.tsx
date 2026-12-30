@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HOMES, useHome, within } from "@/app/lib/look";
+import DayNight from "./DayNight";
 import Logo from "./Logo";
 
 const ITEMS = [
@@ -80,7 +81,7 @@ export default function Navbar() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${
-        scrolled ? "bg-paper/80 backdrop-blur-md" : "bg-gradient-to-b from-paper/70 to-transparent"
+        scrolled || pathname === "/city" ? "bg-paper/80 backdrop-blur-md" : "bg-gradient-to-b from-paper/70 to-transparent"
       }`}
     >
       <div className="mx-auto flex h-[72px] max-w-[1600px] items-center justify-between px-5 md:px-10">
@@ -88,6 +89,7 @@ export default function Navbar() {
           <Logo />
         </Link>
 
+        <div className="flex items-center gap-2 md:gap-4">
         <nav aria-label="Main" className="hidden md:block">
           <ul className="flex items-center gap-1">
             {ITEMS.map((item) => (
@@ -106,6 +108,8 @@ export default function Navbar() {
           </ul>
         </nav>
 
+        {home === "/city" && <DayNight />}
+
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -115,6 +119,7 @@ export default function Navbar() {
         >
           Menu
         </button>
+        </div>
       </div>
 
       <dialog
