@@ -16,9 +16,3 @@ export function hostOf(url: string | null) {
     return null;
   }
 }
-
-/** A same-origin, sensibly sized copy of a screenshot via Next's optimizer.
- * Used where a plain URL is needed, such as textures in the 3D scene. */
-export function optimizedImage(src: string, width: 640 | 828 | 1080 | 1200) {
-  return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75`;
-}

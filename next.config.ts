@@ -16,19 +16,11 @@ const nextConfig: NextConfig = {
       headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }],
     }));
   },
-  images: {
-    // Uploads get a new file name every time, so optimised copies never go
-    // stale; keeping them a month avoids paying to resize them again.
-    minimumCacheTTL: 60 * 60 * 24 * 31,
-    formats: ["image/webp"],
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**.supabase.co",
-        pathname: "/storage/v1/object/public/**",
-      },
-    ],
-  },
+  // Every picture is already a small WebP: the ones in public/ are made that
+  // way and dashboard uploads are converted on arrival. Serving them as they
+  // are keeps the site off Vercel's monthly image quota, which answers 402 and
+  // leaves pictures blank once it is used up.
+  images: { unoptimized: true },
 };
 
 export default nextConfig;

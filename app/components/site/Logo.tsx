@@ -1,5 +1,5 @@
 import Image from "next/image";
-import logo from "@/app/assets/images/weblogo.png";
+import logo from "@/app/assets/images/weblogo-mark.webp";
 
 /** The Websity mark cropped out of the full logo (whose grey wordmark
  * disappears on the dark site), next to a wordmark set in the site face. */

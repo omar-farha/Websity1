@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Experience } from "@/app/experience/Experience";
 import type { WorkItem } from "@/app/lib/portfolio";
-import { optimizedImage } from "@/app/lib/site";
 import { walkInSteps } from "./hallSteps";
 import ScenePoster from "./ScenePoster";
 
@@ -104,8 +103,8 @@ export default function Journey({ projects, children }: { projects: WorkItem[]; 
           canvas,
           quality,
           screens: projects.map((p) => ({
-            wide: optimizedImage(p.image, quality.name === "high" ? 1200 : 828),
-            tall: p.mobileImage ?? optimizedImage(p.image, 828),
+            wide: p.image,
+            tall: p.mobileImage ?? p.image,
           })),
           onFrame: (rects) =>
             rects.forEach((r, i) => {

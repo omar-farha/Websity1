@@ -4,7 +4,6 @@ import CaseStudyView from "@/app/components/work/CaseStudyView";
 import { CASE_STUDIES } from "@/app/lib/caseStudies";
 import { shotsOf, toWorkItem } from "@/app/lib/portfolio";
 import { getVisibleProjects } from "@/app/lib/projects";
-import { optimizedImage } from "@/app/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -21,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: item.name === item.kind ? item.name : `${item.name}, ${item.kind}`,
     description: item.summary,
     alternates: { canonical: `/projects/${slug}` },
-    openGraph: { images: [optimizedImage(item.image, 1200)] },
+    openGraph: { images: [item.image] },
   };
 }
 
