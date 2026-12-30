@@ -63,9 +63,13 @@ export default function Journey({ projects, children }: { projects: WorkItem[]; 
     let ranges = measureChapters();
     let chapter = 0;
 
+    const touch = window.matchMedia("(hover: none)").matches;
+
     const onScroll = () => {
       chapter = chapterAt(ranges, window.scrollY);
       experience?.setChapter(chapter);
+      // Without a mouse, arriving at a doorway lights it up.
+      if (touch) projects.forEach((_, i) => experience?.setHover(i, Math.abs(chapter - (i + 1)) < 0.25));
       textRefs.current.forEach((el, i) => {
         if (!el) return;
         const shown = experience ? clamp(1.35 - Math.abs(chapter - (i + 1)) * 3.2, 0, 1) : 1;
@@ -78,9 +82,24 @@ export default function Journey({ projects, children }: { projects: WorkItem[]; 
       experience?.resize();
       onScroll();
     };
-    const fine = window.matchMedia("(pointer: fine)").matches;
     const onPointer = (e: PointerEvent) =>
       experience?.setPointer((e.clientX / window.innerWidth) * 2 - 1, 1 - (e.clientY / window.innerHeight) * 2);
+    // A finger moves the view like a mouse does, and lets go of it when lifted.
+    const onRelease = (e: PointerEvent) => e.pointerType !== "mouse" && experience?.setPointer(0, 0);
+    // So does tilting the phone, where the browser shares that without asking.
+    // Small sensor noise is ignored, or the hall would never stop drawing.
+    let rest: { x: number; y: number } | null = null;
+    let tilt = { x: 0, y: 0 };
+    const onTilt = (e: DeviceOrientationEvent) => {
+      if (e.gamma === null || e.beta === null || window.innerWidth > window.innerHeight) return;
+      const now = { x: e.gamma, y: e.beta };
+      rest ??= now;
+      if (Math.hypot(now.x - tilt.x, now.y - tilt.y) < 1.5) return;
+      tilt = now;
+      experience?.setPointer(clamp((now.x - rest.x) / 14, -1, 1), clamp((now.y - rest.y) / 14, -1, 1));
+      // However the phone is held becomes the new middle after a while.
+      rest = { x: rest.x + (now.x - rest.x) * 0.04, y: rest.y + (now.y - rest.y) * 0.04 };
+    };
 
     // Stop drawing whenever a solid section covers the hall.
     const stages = new Set<Element>();
@@ -131,7 +150,10 @@ export default function Journey({ projects, children }: { projects: WorkItem[]; 
         // already switched to the still images.
         if (cancelled || experience !== created) return;
         created.setVisible(stages.size > 0 && !document.hidden);
-        if (fine) window.addEventListener("pointermove", onPointer, { passive: true });
+        window.addEventListener("pointermove", onPointer, { passive: true });
+        window.addEventListener("pointerup", onRelease, { passive: true });
+        window.addEventListener("pointercancel", onRelease, { passive: true });
+        if (touch) window.addEventListener("deviceorientation", onTilt);
         onMeasure();
         setStatus("on");
       } catch (error) {
@@ -168,6 +190,9 @@ export default function Journey({ projects, children }: { projects: WorkItem[]; 
       stageObserver.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("pointerup", onRelease);
+      window.removeEventListener("pointercancel", onRelease);
+      window.removeEventListener("deviceorientation", onTilt);
       document.removeEventListener("visibilitychange", onHidden);
       experience?.dispose();
       experienceRef.current = null;
@@ -205,7 +230,7 @@ export default function Journey({ projects, children }: { projects: WorkItem[]; 
       <div
         ref={curtainRef}
         aria-hidden
-        className="pointer-events-none fixed inset-0 z-[60] bg-ink opacity-0 transition-opacity delay-500 duration-300"
+        className="pointer-events-none fixed inset-0 z-[60] bg-paper opacity-0 transition-opacity delay-500 duration-300"
       />
 
       {children}
@@ -226,7 +251,7 @@ export default function Journey({ projects, children }: { projects: WorkItem[]; 
                     aria-hidden
                     tabIndex={-1}
                     onPointerEnter={(e) => e.pointerType === "mouse" && hover(i, true)}
-                    onPointerLeave={() => hover(i, false)}
+                    onPointerLeave={(e) => e.pointerType === "mouse" && hover(i, false)}
                     onClick={(e) => enter(e, i, href)}
                     className="absolute left-0 top-0 hidden"
                   />
@@ -261,16 +286,16 @@ export default function Journey({ projects, children }: { projects: WorkItem[]; 
                     {/* keeps the words readable over whatever is behind them */}
                     <div
                       aria-hidden
-                      className="absolute -inset-x-[45%] -bottom-24 -top-24 -z-10 bg-[radial-gradient(closest-side,rgb(5_9_12/0.86),rgb(5_9_12/0.6)_55%,transparent)]"
+                      className="absolute -inset-x-[45%] -bottom-24 -top-24 -z-10 bg-[radial-gradient(closest-side,rgb(255_255_255/0.86),rgb(255_255_255/0.6)_55%,transparent)]"
                     />
-                    <p className="text-bone/75">{project.kind}</p>
+                    <p className="text-ink/75">{project.kind}</p>
                     <h2 className="wide mt-2 text-[clamp(2.25rem,4.3vw,4.75rem)]">{project.name}</h2>
-                    <p className="mt-4 max-w-[38ch] text-lg leading-snug text-bone/80">{project.summary}</p>
+                    <p className="mt-4 max-w-[38ch] text-lg leading-snug text-ink/80">{project.summary}</p>
                     <div className="pointer-events-auto mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
                       <Link
                         href={href}
                         onPointerEnter={(e) => e.pointerType === "mouse" && hover(i, true)}
-                        onPointerLeave={() => hover(i, false)}
+                        onPointerLeave={(e) => e.pointerType === "mouse" && hover(i, false)}
                         onFocus={() => hover(i, true)}
                         onBlur={() => hover(i, false)}
                         onClick={(e) => enter(e, i, href)}

@@ -15,11 +15,11 @@ const ELSEWHERE = [
   { label: "LinkedIn", href: LINKEDIN_URL },
 ];
 
-const linkClass = "inline-flex min-h-11 items-center text-bone/75 transition-colors hover:text-cyan";
+const linkClass = "inline-flex min-h-11 items-center text-ink/75 transition-colors hover:text-deep";
 
 export default function Footer() {
   return (
-    <footer className="relative z-10 border-t border-line bg-ink px-5 md:px-10">
+    <footer className="relative z-10 border-t border-line bg-paper px-5 md:px-10">
       <div className="mx-auto max-w-[1520px]">
         <div className="flex flex-col gap-8 py-10 md:flex-row md:items-center md:justify-between">
           <Logo />
@@ -52,7 +52,7 @@ export default function Footer() {
               href="https://www.instagram.com/websity.eg/"
               target="_blank"
               rel="noopener noreferrer"
-              className="link inline-flex min-h-11 items-center text-bone/80"
+              className="link inline-flex min-h-11 items-center text-ink/80"
             >
               Websity
             </a>

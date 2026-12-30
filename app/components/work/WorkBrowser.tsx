@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import InView from "@/app/components/site/InView";
 import { countTypes, type WorkItem } from "@/app/lib/portfolio";
 
 const PAGE = 24;
@@ -23,19 +24,19 @@ function Card({ item, index, eager }: { item: WorkItem; index: number; eager: bo
   const span = SPANS[index % SPANS.length];
   const wide = span.endsWith("7");
   return (
-    <li className={`group relative flex flex-col ${span}`}>
-      <div className="cut cut-lg relative aspect-[16/10] bg-line p-px transition-colors duration-300 group-focus-within:bg-teal group-hover:bg-teal lg:aspect-auto lg:h-[clamp(320px,29vw,470px)]">
-        <div className="cut cut-lg relative h-full overflow-hidden bg-navy">
+    <InView as="li" className={`group relative flex flex-col ${span}`}>
+      <div className="cut cut-lg relative aspect-[16/10] bg-line p-px transition-colors duration-300 group-focus-within:bg-teal group-hover:bg-teal group-data-[on=true]:bg-teal lg:aspect-auto lg:h-[clamp(320px,29vw,470px)]">
+        <div className="cut cut-lg relative h-full overflow-hidden bg-mist">
           <Image
             src={item.image}
             alt={`${item.name} website`}
             fill
             priority={eager}
             sizes={wide ? "(min-width: 1024px) 56vw, 100vw" : "(min-width: 1024px) 42vw, 100vw"}
-            className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03] group-data-[on=true]:scale-[1.03]"
           />
           {wide && item.mobileImage && (
-            <span className="absolute -bottom-[8%] right-[6%] hidden aspect-[39/80] h-[76%] overflow-hidden rounded-2xl border-4 border-ink shadow-[0_20px_60px_rgb(0_0_0/0.5)] transition-transform duration-700 ease-out group-hover:-translate-y-[6%] lg:block">
+            <span className="absolute -bottom-[8%] right-[6%] block aspect-[39/80] h-[76%] overflow-hidden rounded-lg border-2 border-ink shadow-[0_20px_50px_rgb(7_60_66/0.3)] transition-transform duration-700 ease-out group-hover:-translate-y-[6%] group-data-[on=true]:-translate-y-[10%] lg:rounded-2xl lg:border-4">
               <Image src={item.mobileImage} alt="" fill sizes="180px" className="object-cover object-top" />
             </span>
           )}
@@ -49,9 +50,9 @@ function Card({ item, index, eager }: { item: WorkItem; index: number; eager: bo
           </Link>
         </h2>
         <p className="mt-1 text-smoke">{item.kind}</p>
-        <p className="mt-3 max-w-[56ch] leading-relaxed text-bone/75">{item.summary}</p>
+        <p className="mt-3 max-w-[56ch] leading-relaxed text-ink/75">{item.summary}</p>
         <div className="mt-2 flex flex-wrap gap-x-7">
-          <span className="link inline-flex min-h-11 items-center group-hover:text-cyan" aria-hidden>
+          <span className="link inline-flex min-h-11 items-center group-hover:text-deep group-data-[on=true]:text-deep" aria-hidden>
             View project
           </span>
           {item.live && (
@@ -59,7 +60,7 @@ function Card({ item, index, eager }: { item: WorkItem; index: number; eager: bo
               href={item.live}
               target="_blank"
               rel="noopener noreferrer"
-              className="link relative z-10 inline-flex min-h-11 items-center text-bone/75"
+              className="link relative z-10 inline-flex min-h-11 items-center text-ink/75"
             >
               Live website
               <span className="sr-only"> of {item.name} (opens in a new tab)</span>
@@ -67,7 +68,7 @@ function Card({ item, index, eager }: { item: WorkItem; index: number; eager: bo
           )}
         </div>
       </div>
-    </li>
+    </InView>
   );
 }
 
@@ -124,7 +125,7 @@ export default function WorkBrowser({ items }: { items: WorkItem[] }) {
                 aria-pressed={on}
                 onClick={() => setType(t.name)}
                 className={`cut inline-flex min-h-12 shrink-0 items-center gap-2 px-5 font-medium transition-colors [--cut:8px] ${
-                  on ? "bg-teal text-ink focus-visible:!outline-ink" : "bg-line text-bone hover:bg-[#264049]"
+                  on ? "bg-teal text-ink focus-visible:!outline-ink" : "bg-mist text-ink hover:bg-line"
                 }`}
               >
                 {t.name ?? "All projects"}
@@ -166,7 +167,7 @@ export default function WorkBrowser({ items }: { items: WorkItem[] }) {
           <h2 className="semi-wide text-3xl [overflow-wrap:anywhere]">
             {query.trim() ? `Nothing matches “${query.trim()}”` : "No projects of this type yet"}
           </h2>
-          <p className="mt-3 text-bone/75">Try a shorter word, or go back to everything.</p>
+          <p className="mt-3 text-ink/75">Try a shorter word, or go back to everything.</p>
           <button type="button" onClick={reset} className="btn btn-primary cut mt-7">
             Show all projects
           </button>

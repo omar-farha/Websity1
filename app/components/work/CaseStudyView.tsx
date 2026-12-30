@@ -4,6 +4,7 @@ import type { CaseStudy, Shot } from "@/app/lib/caseStudies";
 import type { WorkItem } from "@/app/lib/portfolio";
 import type { Project } from "@/app/lib/projects";
 import { hasRealTestimonial } from "@/app/lib/projectDisplay";
+import InView from "@/app/components/site/InView";
 import { hostOf } from "@/app/lib/site";
 
 function Notes({ title, items }: { title: string; items?: string[] }) {
@@ -13,7 +14,7 @@ function Notes({ title, items }: { title: string; items?: string[] }) {
       <h2 className="semi-wide text-xl">{title}</h2>
       <ul className="mt-3">
         {items.map((item) => (
-          <li key={item} className="border-t border-line py-3 leading-snug text-bone/80">
+          <li key={item} className="border-t border-line py-3 leading-snug text-ink/80">
             {item}
           </li>
         ))}
@@ -30,7 +31,7 @@ function Gallery({ shots }: { shots: Shot[] }) {
   return (
     <section aria-label="Screens" className="px-5 md:px-10">
       <div className="mx-auto grid max-w-[1520px] gap-6 md:gap-10">
-        <div className="cut cut-lg grid items-center gap-10 bg-navy px-6 py-12 md:grid-cols-12 md:px-[6%] md:py-[6%]">
+        <div className="cut cut-lg grid items-center gap-10 bg-mist px-6 py-12 md:grid-cols-12 md:px-[6%] md:py-[6%]">
           {first && (
             <div className={`relative aspect-[16/10] overflow-hidden ${mobile ? "md:col-span-8" : "md:col-span-12"}`}>
               <Image src={first.src} alt={first.alt} fill sizes="(min-width: 768px) 60vw, 100vw" className="object-cover object-top" />
@@ -38,7 +39,7 @@ function Gallery({ shots }: { shots: Shot[] }) {
           )}
           {mobile && (
             <div
-              className={`relative mx-auto aspect-[39/84] w-full max-w-[270px] overflow-hidden rounded-[26px] border-[6px] border-[#1b2f37] ${
+              className={`relative mx-auto aspect-[39/84] w-full max-w-[270px] overflow-hidden rounded-[26px] border-[6px] border-ink ${
                 first ? "md:col-span-4" : "md:col-span-12"
               }`}
             >
@@ -47,7 +48,7 @@ function Gallery({ shots }: { shots: Shot[] }) {
           )}
         </div>
         {rest.map((shot) => (
-          <div key={shot.src} className="cut cut-lg relative aspect-[16/10] overflow-hidden bg-navy">
+          <div key={shot.src} className="cut cut-lg relative aspect-[16/10] overflow-hidden bg-mist">
             <Image src={shot.src} alt={shot.alt} fill sizes="(min-width: 1600px) 1520px, 100vw" className="object-cover object-top" />
           </div>
         ))}
@@ -58,21 +59,23 @@ function Gallery({ shots }: { shots: Shot[] }) {
 
 function Neighbour({ item, label, end = false }: { item: WorkItem; label: string; end?: boolean }) {
   return (
-    <Link href={`/projects/${item.slug}`} className={`group flex flex-col gap-5 ${end ? "sm:items-end sm:text-right" : ""}`}>
-      <span className="cut cut-lg relative block aspect-[2.1] w-full overflow-hidden bg-navy">
-        <Image
-          src={item.image}
-          alt=""
-          fill
-          sizes="(min-width: 640px) 48vw, 100vw"
-          className="object-cover object-top opacity-70 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100 group-focus-visible:opacity-100"
-        />
-      </span>
-      <span>
-        <span className="block text-smoke">{label}</span>
-        <span className="wide mt-1 block text-[clamp(1.6rem,3.2vw,3rem)] transition-colors group-hover:text-cyan">{item.name}</span>
-      </span>
-    </Link>
+    <InView className="group">
+      <Link href={`/projects/${item.slug}`} className={`flex flex-col gap-5 ${end ? "sm:items-end sm:text-right" : ""}`}>
+        <span className="cut cut-lg relative block aspect-[2.1] w-full overflow-hidden bg-mist">
+          <Image
+            src={item.image}
+            alt=""
+            fill
+            sizes="(min-width: 640px) 48vw, 100vw"
+            className="object-cover object-top opacity-70 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100 group-focus-within:opacity-100 group-data-[on=true]:scale-[1.03] group-data-[on=true]:opacity-100"
+          />
+        </span>
+        <span>
+          <span className="block text-smoke">{label}</span>
+          <span className="wide mt-1 block text-[clamp(1.6rem,3.2vw,3rem)] transition-colors group-hover:text-deep group-data-[on=true]:text-deep">{item.name}</span>
+        </span>
+      </Link>
+    </InView>
   );
 }
 
@@ -103,13 +106,13 @@ export default function CaseStudyView({
     <article className="pt-24 md:pt-28">
       <header className="px-5 md:px-10">
         <div className="mx-auto max-w-[1520px]">
-          <Link href="/work" className="link inline-flex min-h-11 items-center text-bone/80">
+          <Link href="/work" className="link inline-flex min-h-11 items-center text-ink/80">
             Back to all projects
           </Link>
           <div className="mt-6 grid items-end gap-x-14 gap-y-7 lg:grid-cols-[1.7fr_1fr]">
             <h1 className="wide text-[clamp(2.5rem,7.4vw,7.75rem)] [overflow-wrap:anywhere]">{item.name}</h1>
             <div>
-              <p className="max-w-[40ch] text-lg leading-snug text-bone/85 md:text-xl">{item.summary}</p>
+              <p className="max-w-[40ch] text-lg leading-snug text-ink/85 md:text-xl">{item.summary}</p>
               {item.live && (
                 <a href={item.live} target="_blank" rel="noopener noreferrer" className="btn btn-primary cut mt-6">
                   Visit live website
@@ -123,7 +126,7 @@ export default function CaseStudyView({
 
       <div className="mt-10 px-5 md:mt-14 md:px-10">
         <div className="doorway cut cut-lg mx-auto max-w-[1520px]">
-          <div className="relative aspect-[1.9] overflow-hidden bg-navy">
+          <div className="relative aspect-[1.9] overflow-hidden bg-mist">
             <Image
               src={item.image}
               alt={`${item.name} homepage`}
@@ -139,7 +142,7 @@ export default function CaseStudyView({
       <section aria-label="About this project" className="px-5 py-16 md:px-10 md:py-28">
         <div className="mx-auto max-w-[1520px]">
           <div className="grid gap-x-14 gap-y-12 lg:grid-cols-[1.7fr_1fr]">
-            <p className="max-w-[62ch] whitespace-pre-line text-xl leading-relaxed text-bone/85 md:text-2xl md:leading-relaxed">
+            <p className="max-w-[62ch] whitespace-pre-line text-xl leading-relaxed text-ink/85 md:text-2xl md:leading-relaxed">
               {project.description}
             </p>
             <dl className="self-start">
@@ -168,7 +171,7 @@ export default function CaseStudyView({
             <blockquote className="semi-wide max-w-[30ch] text-[clamp(1.7rem,3.8vw,3.75rem)] leading-[1.12]">
               “{testimonial.quote}”
             </blockquote>
-            <figcaption className="mt-7 text-bone/75">
+            <figcaption className="mt-7 text-ink/75">
               {testimonial.name}, {testimonial.role}
             </figcaption>
           </div>

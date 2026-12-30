@@ -31,11 +31,11 @@ export default function ContactForm({ categories }: { categories: string[] }) {
 
   if (state.success) {
     return (
-      <div className="cut cut-lg self-start bg-ink p-7 md:p-12" role="status">
+      <div className="cut cut-lg self-start bg-paper p-7 md:p-12" role="status">
         <h3 ref={doneRef} tabIndex={-1} className="wide text-3xl outline-none md:text-5xl">
           Message sent
         </h3>
-        <p className="mt-5 max-w-[44ch] text-lg text-bone/80">
+        <p className="mt-5 max-w-[44ch] text-lg text-ink/80">
           We have your details and will contact you on the number you gave. Want an answer sooner?
         </p>
         <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary cut mt-7">
@@ -46,7 +46,7 @@ export default function ContactForm({ categories }: { categories: string[] }) {
   }
 
   return (
-    <form ref={formRef} action={action} className="cut cut-lg self-start bg-ink p-5 sm:p-8 md:p-10" noValidate>
+    <form ref={formRef} action={action} className="cut cut-lg self-start bg-paper p-5 sm:p-8 md:p-10" noValidate>
       <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
         {FIELDS.map((field) => {
           const error = state.fields?.[field.name];
@@ -86,7 +86,7 @@ export default function ContactForm({ categories }: { categories: string[] }) {
                 />
               )}
               {(error || hint) && (
-                <p id={`lead-${field.name}-note`} className={`mt-1.5 text-sm ${error ? "text-[#ff9d8c]" : "text-smoke"}`}>
+                <p id={`lead-${field.name}-note`} className={`mt-1.5 text-sm ${error ? "text-[#b3261e]" : "text-smoke"}`}>
                   {error ?? hint}
                 </p>
               )}
@@ -103,7 +103,7 @@ export default function ContactForm({ categories }: { categories: string[] }) {
         </label>
       </div>
 
-      <div aria-live="polite">{state.error && <p className="mt-6 text-[#ff9d8c]">{state.error}</p>}</div>
+      <div aria-live="polite">{state.error && <p className="mt-6 text-[#b3261e]">{state.error}</p>}</div>
 
       <button type="submit" disabled={pending} className="btn btn-primary cut mt-7 w-full disabled:opacity-60">
         {pending ? "Sending" : "Send message"}

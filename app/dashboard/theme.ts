@@ -31,6 +31,7 @@ const theme = createTheme({
   components: {
     MuiCssBaseline: {
       styleOverrides: {
+        html: { colorScheme: "dark" },
         body: {
           backgroundColor: "#030304",
         },

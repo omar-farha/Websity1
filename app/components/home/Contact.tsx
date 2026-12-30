@@ -7,11 +7,11 @@ export default async function Contact() {
   const [categories, faqs] = await Promise.all([getCategoryNames(), getVisibleFaqs()]);
 
   return (
-    <section id="contact" data-anchor className="relative z-10 bg-navy px-5 py-20 md:px-10 md:py-28">
+    <section id="contact" data-anchor className="relative z-10 bg-mist px-5 py-20 md:px-10 md:py-28">
       <div className="mx-auto grid max-w-[1520px] gap-x-20 gap-y-16 lg:grid-cols-[1fr_1.15fr]">
         <div>
           <h2 className="wide text-[clamp(2.25rem,4.6vw,4.75rem)]">Tell us about your project</h2>
-          <p className="mt-5 max-w-[42ch] text-lg leading-snug text-bone/80">
+          <p className="mt-5 max-w-[42ch] text-lg leading-snug text-ink/80">
             Fill in the form and we&apos;ll get back to you. If you&apos;d rather talk now, message us.
           </p>
           <ul className="mt-6">
@@ -61,14 +61,14 @@ function Faqs({ faqs }: { faqs: { id: string; question: string; answer: string }
       <div className="mt-4">
         {faqs.map((faq) => (
           <details key={faq.id} className="group border-t border-line last:border-b">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-3 transition-colors hover:text-cyan [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-3 transition-colors hover:text-deep [&::-webkit-details-marker]:hidden">
               {faq.question}
-              <span className="relative h-3.5 w-3.5 shrink-0 text-teal" aria-hidden>
+              <span className="relative h-3.5 w-3.5 shrink-0 text-deep" aria-hidden>
                 <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-current" />
                 <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-current transition-transform group-open:scale-y-0" />
               </span>
             </summary>
-            <p className="max-w-[60ch] pb-5 leading-relaxed text-bone/70">{faq.answer}</p>
+            <p className="max-w-[60ch] pb-5 leading-relaxed text-ink/70">{faq.answer}</p>
           </details>
         ))}
       </div>

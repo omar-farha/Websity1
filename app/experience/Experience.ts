@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import type { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { buildArchitecture } from "./architecture";
 import { createDust, createShafts } from "./atmosphere";
 import { createFloor } from "./floor";
@@ -40,7 +39,6 @@ export class Experience {
   private dust: THREE.Points;
   private portals: Portal[] = [];
   private portalGroup = new THREE.Group();
-  private composer: EffectComposer | null = null;
   private shots: Shot[] = [];
   private portrait: boolean | null = null;
   private textures = new Map<string, THREE.Texture>();
@@ -72,7 +70,7 @@ export class Experience {
     const { canvas, quality } = options;
     this.renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: !quality.bloom,
+      antialias: true,
       alpha: false,
       stencil: false,
       powerPreference: "high-performance",
@@ -81,7 +79,7 @@ export class Experience {
     // Checking shaders stalls the page while they compile; only useful in development.
     this.renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
     this.renderer.toneMapping = THREE.NoToneMapping;
-    this.renderer.setClearColor("#05090C");
+    this.renderer.setClearColor("#F6FAFA");
     canvas.addEventListener("webglcontextlost", this.onLost);
 
     const { group, recesses } = buildArchitecture(this.shared);
@@ -99,27 +97,10 @@ export class Experience {
 
   /** Compile and size everything before the first visible frame. */
   async prepare() {
-    if (this.options.quality.bloom) await this.setupBloom();
-    if (this.disposed) return;
     this.resize();
     await this.renderer.compileAsync(this.scene, this.camera).catch(() => {});
     if (this.disposed) return;
     this.wake();
-  }
-
-  private async setupBloom() {
-    const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all([
-      import("three/examples/jsm/postprocessing/EffectComposer.js"),
-      import("three/examples/jsm/postprocessing/RenderPass.js"),
-      import("three/examples/jsm/postprocessing/UnrealBloomPass.js"),
-      import("three/examples/jsm/postprocessing/OutputPass.js"),
-    ]);
-    if (this.disposed) return;
-    const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
-    this.composer = new EffectComposer(this.renderer, target);
-    this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.75, 0.82));
-    this.composer.addPass(new OutputPass());
   }
 
   // ---------- layout ----------
@@ -135,8 +116,6 @@ export class Experience {
     const dpr = Math.max(0.6, Math.min(window.devicePixelRatio || 1, quality.maxDpr, fit) * this.scale);
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(clientWidth, clientHeight, false);
-    this.composer?.setPixelRatio(dpr);
-    this.composer?.setSize(clientWidth, clientHeight);
     this.floor.resize(clientWidth * dpr, clientHeight * dpr);
     (this.dust.material as THREE.ShaderMaterial).uniforms.uScale.value = clientHeight * dpr * 0.022;
 
@@ -274,8 +253,7 @@ export class Experience {
     this.last = now;
 
     const moving = this.update(dt);
-    if (this.composer) this.composer.render(dt);
-    else this.renderer.render(this.scene, this.camera);
+    this.renderer.render(this.scene, this.camera);
     this.options.onFrame?.(this.portals.map((p) => this.project(p)));
     this.watchSpeed(elapsed);
 
@@ -317,8 +295,10 @@ export class Experience {
     this.camera.position.y += settle * 0.5;
 
     this.side.set(1, 0, 0).applyQuaternion(this.camera.quaternion);
-    this.camera.position.addScaledVector(this.side, this.pointer.x * 0.28);
-    this.camera.position.y += this.pointer.y * 0.14;
+    // A narrow screen shows less of the hall, so the same step reads smaller.
+    const sway = this.portrait ? 2.4 : 1;
+    this.camera.position.addScaledVector(this.side, this.pointer.x * 0.28 * sway);
+    this.camera.position.y += this.pointer.y * 0.14 * sway;
 
     for (const portal of this.portals) {
       if (portal.hover > 0.001) {
@@ -383,10 +363,7 @@ export class Experience {
     if (this.measured < 60) return;
     if (this.slow > 26) {
       if (this.scale > 0.75) this.scale *= 0.84;
-      else if (this.composer) {
-        this.composer.dispose();
-        this.composer = null;
-      } else this.floor.setMirror(false);
+      else this.floor.setMirror(false);
       this.stale = true;
     }
     this.measured = this.slow = 0;
@@ -404,7 +381,6 @@ export class Experience {
     disposeTree(this.scene);
     this.textures.forEach((texture) => texture.dispose());
     this.floor.dispose();
-    this.composer?.dispose();
     this.renderer.dispose();
   }
 }

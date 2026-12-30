@@ -86,12 +86,12 @@ export function createPortal(shared: SharedUniforms, index: number, spot: Portal
       varying vec2 vUv; varying vec3 vP;
       void main() {
         vec2 uv = vec2((vUv.x - 0.5) * uCover.x + 0.5, 1.0 - (1.0 - vUv.y) * uCover.y);
-        vec3 idle = uTeal * (0.03 + 0.05 * vUv.y);
+        vec3 idle = mix(vec3(0.8), uTeal, 0.25 + 0.2 * vUv.y);
         vec3 c = mix(idle, texture2D(uMap, uv).rgb, uReady);
         vec2 e = min(vUv, 1.0 - vUv);
         float shade = smoothstep(0.0, 0.05, e.x) * smoothstep(0.0, 0.09, e.y);
-        c *= mix(0.55, 1.0, shade) * mix(0.72, 0.94, uHover);
-        gl_FragColor = vec4(atmosphere(c, vP, 0.7), 1.0);
+        c *= mix(0.8, 1.0, shade) * mix(0.9, 1.0, uHover);
+        gl_FragColor = vec4(atmosphere(c, vP, 0.25), 1.0);
         ${OUTPUT}
       }`,
   });
@@ -212,10 +212,9 @@ export function createLastDoor(shared: SharedUniforms, z: number, size: { w: num
         float smoke = noise(vec2(p.x * 5.0 + uTime * 0.03, p.y * 3.0 - uTime * 0.05)) * 0.6
                     + noise(vec2(p.x * 13.0 - uTime * 0.04, p.y * 7.0 - uTime * 0.08)) * 0.4;
         float horizon = exp(-pow((vUv.y - 0.12) * 3.2, 2.0));
-        float veil = 0.018 + 0.17 * horizon + 0.42 * exp(-edge * 26.0);
-        vec3 c = mix(uTeal, uCyan, horizon * 0.6) * veil * (0.55 + smoke * 0.75);
-        // Seen from the far end of the hall it is a beacon; up close, a dim room.
-        c *= 1.0 + smoothstep(35.0, 110.0, distance(cameraPosition, vP)) * 5.0;
+        // Bright in the middle, where the words stand; full colour at the edge.
+        float depth = clamp(0.16 + 0.75 * exp(-edge * 9.0) + 0.22 * horizon + (smoke - 0.5) * 0.22, 0.0, 1.0);
+        vec3 c = mix(vec3(0.96, 1.0, 1.0), mix(uTeal, uCyan, horizon * 0.4), depth);
         gl_FragColor = vec4(atmosphere(c, vP, 0.25), 1.0);
         ${OUTPUT}
       }`,

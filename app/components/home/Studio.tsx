@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { WorkItem } from "@/app/lib/portfolio";
+import InView from "@/app/components/site/InView";
 import { hostOf } from "@/app/lib/site";
 
 const POINTS = [
@@ -34,8 +35,8 @@ function Stage({ step, project }: { step: number; project: WorkItem }) {
     <div className={`relative aspect-[4/3] ${step === 3 ? "doorway cut" : ""}`} aria-hidden>
       {step < 3 && (
         <span
-          className={`cut absolute inset-0 ${step === 0 ? "bg-transparent" : "bg-[#0b1b21]"}`}
-          style={step === 0 ? { clipPath: "none", border: "1px dashed #3d6a70" } : undefined}
+          className={`cut absolute inset-0 ${step === 0 ? "bg-transparent" : "bg-mist"}`}
+          style={step === 0 ? { clipPath: "none", border: "1px dashed #7fb5b8" } : undefined}
         />
       )}
       {step === 0 &&
@@ -83,13 +84,13 @@ export default function Studio({ items, showcase }: { items: WorkItem[]; showcas
   const live = items.filter((item) => item.live).length;
   return (
     <>
-      <section id="studio" data-anchor className="relative z-10 bg-ink px-5 pb-16 pt-20 md:px-10 md:pb-24 md:pt-32">
+      <section id="studio" data-anchor className="relative z-10 bg-paper px-5 pb-16 pt-20 md:px-10 md:pb-24 md:pt-32">
         <div className="mx-auto max-w-[1520px]">
           <h2 className="semi-wide max-w-[24ch] text-[clamp(1.9rem,4.5vw,4.6rem)] leading-[1.06]">
             We bring ambitious ideas to life through design, technology, and experiences that matter.
           </h2>
           <div className="mt-14 grid gap-x-20 gap-y-12 md:mt-20 lg:grid-cols-[1fr_1.6fr]">
-            <p className="max-w-[34ch] self-start text-xl leading-snug text-bone/80">
+            <p className="max-w-[34ch] self-start text-xl leading-snug text-ink/80">
               {items.length} projects in our portfolio. {live} of them are live, so you can open them and judge for
               yourself.
             </p>
@@ -97,7 +98,7 @@ export default function Studio({ items, showcase }: { items: WorkItem[]; showcas
               {POINTS.map((point) => (
                 <div key={point.title}>
                   <dt className="semi-wide text-xl">{point.title}</dt>
-                  <dd className="mt-2 max-w-[40ch] leading-relaxed text-bone/70">{point.text}</dd>
+                  <dd className="mt-2 max-w-[40ch] leading-relaxed text-ink/70">{point.text}</dd>
                 </div>
               ))}
             </dl>
@@ -105,26 +106,26 @@ export default function Studio({ items, showcase }: { items: WorkItem[]; showcas
         </div>
       </section>
 
-      <section id="process" data-anchor className="relative z-10 bg-ink px-5 pb-24 pt-8 md:px-10 md:pb-36">
+      <section id="process" data-anchor className="relative z-10 bg-paper px-5 pb-24 pt-8 md:px-10 md:pb-36">
         <div className="mx-auto max-w-[1520px]">
           <h2 className="wide text-[clamp(2.25rem,5vw,5.25rem)]">How a site gets built</h2>
           <ol className="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 md:mt-14 lg:grid-cols-4">
             {STEPS.map((step, i) => (
-              <li key={step.title} className="light-up">
+              <InView as="li" once key={step.title} className="light-up">
                 <Stage step={i} project={showcase} />
                 <h3 className="semi-wide mt-6 text-2xl">{step.title}</h3>
-                <p className="mt-1 text-bone/70">{step.text}</p>
+                <p className="mt-1 text-ink/70">{step.text}</p>
                 {i === 3 && showcase.live && (
                   <a
                     href={showcase.live}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="link inline-flex min-h-11 items-center break-all text-bone/80"
+                    className="link inline-flex min-h-11 items-center break-all text-ink/80"
                   >
                     {hostOf(showcase.live)}
                   </a>
                 )}
-              </li>
+              </InView>
             ))}
           </ol>
         </div>

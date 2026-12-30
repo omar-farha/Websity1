@@ -7,18 +7,18 @@ const SHOTS = "/projects/shots";
 
 function Screen({ src, className = "", sizes }: { src: string; className?: string; sizes: string }) {
   return (
-    <span className={`absolute block overflow-hidden shadow-[0_30px_80px_rgb(0_0_0/0.6)] ${className}`}>
+    <span className={`absolute block overflow-hidden shadow-[0_30px_80px_rgb(7_60_66/0.28)] ${className}`}>
       <Image src={src} alt="" fill sizes={sizes} className="object-cover object-top" />
     </span>
   );
 }
 
-function Set({ children, glow = "50% 60%" }: { children: React.ReactNode; glow?: string }) {
+function Set({ children, glow = "50% 60%", depth = "1400px" }: { children: React.ReactNode; glow?: string; depth?: string }) {
   return (
     <div
       aria-hidden
-      className="absolute inset-0 [perspective:1400px]"
-      style={{ background: `radial-gradient(60% 55% at ${glow}, #0d3f43, #08181d 60%, #05090c)` }}
+      className="absolute inset-0"
+      style={{ perspective: depth, background: `radial-gradient(60% 55% at ${glow}, #8fe6e2, #d5f1f0 60%, #e6f3f3)` }}
     >
       <div className="absolute inset-0 [transform-style:preserve-3d]">{children}</div>
     </div>
@@ -33,12 +33,12 @@ function Design() {
         <Screen src={`${SHOTS}/toma-restaurant-restaurant-website-inside.webp`} sizes="40vw" className="inset-0" />
         <span className="absolute inset-0 grid grid-cols-6 gap-[2%] px-[4%] [transform:translateZ(70px)]">
           {Array.from({ length: 6 }, (_, i) => (
-            <span key={i} className="border-x border-cyan/70 bg-cyan/10" />
+            <span key={i} className="border-x border-teal/80 bg-teal/15" />
           ))}
         </span>
-        <span className="absolute left-[31%] top-[30%] h-[33%] w-[42%] border-2 border-cyan [transform:translateZ(110px)]">
+        <span className="absolute left-[31%] top-[30%] h-[33%] w-[42%] border-2 border-deep [transform:translateZ(110px)]">
           {["-left-1.5 -top-1.5", "-right-1.5 -top-1.5", "-bottom-1.5 -left-1.5", "-bottom-1.5 -right-1.5"].map((at) => (
-            <span key={at} className={`absolute h-3 w-3 bg-bone ${at}`} />
+            <span key={at} className={`absolute h-3 w-3 bg-ink ${at}`} />
           ))}
         </span>
       </div>
@@ -58,7 +58,7 @@ function Development() {
       <Screen
         src={`${SHOTS}/fashion-store-e-commerce-website-mobile.webp`}
         sizes="16vw"
-        className="bottom-[8%] right-[9%] aspect-[39/80] h-[66%] rounded-[clamp(12px,1.6vw,22px)] border-[5px] border-[#16252b] [transform:translateZ(120px)_rotateY(-14deg)]"
+        className="bottom-[8%] right-[9%] aspect-[39/80] h-[66%] rounded-[clamp(12px,1.6vw,22px)] border-[5px] border-ink [transform:translateZ(120px)_rotateY(-14deg)]"
       />
     </Set>
   );
@@ -78,7 +78,7 @@ function Commerce() {
           key={s.src}
           src={`${SHOTS}/${s.src}-mobile.webp`}
           sizes="20vw"
-          className={`top-[14%] aspect-[39/78] w-[34%] rounded-[clamp(12px,1.6vw,22px)] border-[5px] border-[#16252b] ${s.at}`}
+          className={`top-[14%] aspect-[39/78] w-[34%] rounded-[clamp(12px,1.6vw,22px)] border-[5px] border-ink ${s.at}`}
         />
       ))}
     </Set>
@@ -93,7 +93,7 @@ function Platforms() {
         {[-150, -75].map((z) => (
           <span
             key={z}
-            className="absolute inset-0 border border-teal/60 bg-teal/10"
+            className="absolute inset-0 border border-teal/60 bg-white/70"
             style={{ transform: `translateZ(${z}px)` }}
           />
         ))}
@@ -111,27 +111,27 @@ function Dashboards() {
   const bars = [38, 62, 48, 80, 57, 92, 70];
   return (
     <Set glow="60% 70%">
-      <div className="cut absolute left-[9%] top-[17%] grid aspect-[16/11] w-[84%] grid-cols-[14%_1fr] bg-[#0b1c22] [transform:rotateX(10deg)_rotateY(-18deg)_rotateZ(2deg)]">
-        <span className="flex flex-col items-center gap-[7%] bg-[#0f2930] py-[22%]">
+      <div className="cut absolute left-[9%] top-[17%] grid aspect-[16/11] w-[84%] grid-cols-[14%_1fr] bg-white shadow-[0_30px_80px_rgb(7_60_66/0.28)] [transform:rotateX(10deg)_rotateY(-18deg)_rotateZ(2deg)]">
+        <span className="flex flex-col items-center gap-[7%] bg-ink py-[22%]">
           {[1, 0, 0, 0, 0].map((on, i) => (
-            <span key={i} className={`aspect-square w-[42%] ${on ? "bg-teal" : "bg-bone/15"}`} />
+            <span key={i} className={`aspect-square w-[42%] ${on ? "bg-teal" : "bg-white/25"}`} />
           ))}
         </span>
         <span className="grid grid-cols-3 grid-rows-[1fr_2.6fr] gap-[4%] p-[5%]">
           {["w-1/2", "w-2/3", "w-2/5"].map((w) => (
-            <span key={w} className="flex flex-col justify-center gap-2 bg-[#12313a] px-[12%]">
-              <span className="h-1.5 w-1/3 bg-bone/30" />
-              <span className={`h-3 bg-bone/85 ${w}`} />
+            <span key={w} className="flex flex-col justify-center gap-2 bg-mist px-[12%]">
+              <span className="h-1.5 w-1/3 bg-ink/30" />
+              <span className={`h-3 bg-ink/85 ${w}`} />
             </span>
           ))}
-          <span className="col-span-2 flex items-end gap-[4%] bg-[#12313a] p-[6%]">
+          <span className="col-span-2 flex items-end gap-[4%] bg-mist p-[6%]">
             {bars.map((h, i) => (
-              <span key={i} className={i === 5 ? "flex-1 bg-cyan" : "flex-1 bg-teal/45"} style={{ height: `${h}%` }} />
+              <span key={i} className={i === 5 ? "flex-1 bg-deep" : "flex-1 bg-teal/45"} style={{ height: `${h}%` }} />
             ))}
           </span>
-          <span className="flex flex-col justify-evenly bg-[#12313a] px-[12%]">
+          <span className="flex flex-col justify-evenly bg-mist px-[12%]">
             {[70, 90, 55, 80].map((w) => (
-              <span key={w} className="h-1.5 bg-bone/30" style={{ width: `${w}%` }} />
+              <span key={w} className="h-1.5 bg-ink/30" style={{ width: `${w}%` }} />
             ))}
           </span>
         </span>
@@ -140,21 +140,22 @@ function Dashboards() {
   );
 }
 
-/** The hall you just walked through, unfolded into planes. */
+/** The hall you just walked through, unfolded into planes. Depths follow the
+ * stage's width, or the far end would slide out of view on a phone. */
 function Experiences() {
   return (
-    <Set glow="50% 50%">
+    <Set glow="50% 50%" depth="220cqw">
       {[0, 1, 2, 3, 4].map((i) => (
         <span
           key={i}
-          className="absolute inset-[10%] border-[clamp(8px,1.4vw,20px)] border-[#14282f] outline outline-1 -outline-offset-[clamp(8px,1.4vw,20px)] outline-cyan/80"
-          style={{ transform: `rotateY(-22deg) translateZ(${120 - i * 190}px)` }}
+          className="absolute inset-[10%] border-[clamp(8px,1.4vw,20px)] border-white outline outline-1 -outline-offset-[clamp(8px,1.4vw,20px)] outline-teal"
+          style={{ transform: `rotateY(-22deg) translateZ(${19 - i * 30}cqw)` }}
         />
       ))}
       <Screen
-        src="/scene/door-wide.webp"
+        src="/scene/white-door-wide.webp"
         sizes="30vw"
-        className="inset-[10%] [transform:rotateY(-22deg)_translateZ(-840px)]"
+        className="inset-[10%] [transform:rotateY(-22deg)_translateZ(-132cqw)]"
       />
     </Set>
   );

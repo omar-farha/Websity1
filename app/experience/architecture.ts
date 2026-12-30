@@ -4,7 +4,7 @@ import { COMMON, OUTPUT, type SharedUniforms } from "./shaders";
 
 type Box = { p: [number, number, number]; s: [number, number, number]; r?: number };
 
-/** Satin black stone and metal. `frame` adds the light tucked inside a
+/** Honed white stone. `frame` adds the light tucked inside a
  * doorway's reveal, which only that doorway's own geometry can see. */
 export function createStoneMaterial(shared: SharedUniforms, frame?: Record<string, THREE.IUniform>) {
   return new THREE.ShaderMaterial({
@@ -40,12 +40,10 @@ export function createStoneMaterial(shared: SharedUniforms, frame?: Record<strin
         // Honed stone: broad tonal drift and fine horizontal brushing.
         float along = abs(N.x) > abs(N.z) ? vP.z : vP.x;
         float drift = noise(vec2(along * 0.55, vP.y * 0.8)) * 0.6 + noise(vec2(along * 2.3, vP.y * 9.0)) * 0.4;
-        float rough = mix(0.22, 0.6, drift);
-        vec3 light = hallLight(vP, N, V, rough, mix(1.5, 0.5, drift));
-        vec3 albedo = mix(vec3(0.26, 0.29, 0.30), vec3(0.40, 0.44, 0.46), drift);
-        vec3 c = albedo * light;
-        float rim = pow(1.0 - max(dot(N, V), 0.0), 4.0);
-        c += uTeal * rim * 0.012;
+        vec3 c = mix(vec3(0.97, 0.99, 1.0), vec3(1.0), drift) * daylight(vP, N) * mix(0.95, 1.03, drift);
+        c = bounce(c, vP, N);
+        // a satin edge where the surface turns away
+        c += pow(1.0 - max(dot(N, V), 0.0), 4.0) * 0.10;
         #ifdef FRAME
           vec2 a = abs(vL.xy);
           vec2 e = a - uHalf;
@@ -53,7 +51,8 @@ export function createStoneMaterial(shared: SharedUniforms, frame?: Record<strin
           vec3 l = vec3(q * sign(vL.xy), uRingZ) - vL;
           float d = length(l);
           float nl = max(dot(normalize(vLN), l / d), 0.0);
-          c += mix(uTeal, uCyan, 0.25) * uRing * nl * 0.12 / (d * d * 3.0 + d * 0.5 + 0.07);
+          float lit = uRing * nl * 0.34 / (d * d * 3.0 + d * 0.5 + 0.16);
+          c = mix(c, mix(uTeal, uCyan, 0.25), clamp(lit, 0.0, 0.88));
         #endif
         gl_FragColor = vec4(atmosphere(c, vP, 1.0), 1.0);
         ${OUTPUT}
@@ -87,7 +86,7 @@ export function createLightMaterial(shared: SharedUniforms, power?: THREE.IUnifo
       varying float vI;
       void main() {
         float pulse = pow(0.5 + 0.5 * sin(vP.z * 0.16 + uTime * 0.7), 6.0);
-        vec3 c = mix(uTeal, uCyan, 0.35 + pulse * 0.5) * vI * uPower * (1.15 + pulse * 0.9);
+        vec3 c = mix(uTeal, uCyan, pulse * 0.75) * (0.92 + 0.08 * vI) * mix(0.9, 1.1, clamp(uPower - 0.85, 0.0, 1.0));
         gl_FragColor = vec4(atmosphere(c, vP, 0.82), 1.0);
         ${OUTPUT}
       }`,

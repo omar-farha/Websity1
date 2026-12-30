@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
-import { DOOR_Z, START_Z } from "./space";
+import { DOOR_Z, PORTAL_COUNT, START_Z } from "./space";
 import { COMMON, OUTPUT, type SharedUniforms } from "./shaders";
 
-/** Polished black floor. The hall is mirrored into a small texture and read
+/** Polished white floor. The hall is mirrored into a small texture and read
  * back with a vertical smear, so reflections stretch like they do on stone. */
 export function createFloor(shared: SharedUniforms, resolution: number) {
   const length = START_Z - DOOR_Z + 40;
@@ -44,7 +44,7 @@ export function createFloor(shared: SharedUniforms, resolution: number) {
           float px = 0.006 + dist * 0.0012;
           float seam = 1.0 - smoothstep(0.004, 0.004 + px, min(cell.x, cell.y));
 
-          float fresnel = 0.16 + 0.84 * pow(1.0 - max(V.y, 0.0), 3.2);
+          float fresnel = 0.22 + 0.7 * pow(1.0 - max(V.y, 0.0), 3.2);
           vec2 uv = vUv4.xy / vUv4.w;
           uv.x += (noise(vP.xz * vec2(5.0, 1.4)) - 0.5) * 0.004;
           float smear = mix(0.004, 0.016, wear);
@@ -58,9 +58,20 @@ export function createFloor(shared: SharedUniforms, resolution: number) {
           }
           mirror = min(mirror / total, vec3(1.4));
 
-          vec3 c = vec3(0.05, 0.06, 0.065) * hallLight(vP, vec3(0.0, 1.0, 0.0), V, 0.5, uMirror > 0.5 ? 0.0 : 9.0);
-          c += mirror * uMirror * fresnel * mix(0.95, 0.5, wear);
-          c *= 1.0 - seam * 0.55;
+          vec3 N = vec3(0.0, 1.0, 0.0);
+          vec3 c = vec3(0.98, 0.995, 1.0) * mix(0.88, 0.82, wear);
+          vec3 s = hallSection(vP.z);
+          c *= 1.0 - 0.22 * exp(-max(s.x - abs(vP.x), 0.0) / (0.12 * s.x));
+          // soft shadow where a doorway stands on the floor
+          for (int i = 0; i < ${PORTAL_COUNT}; i++) {
+            vec2 d = vP.xz - uPortalPos[i].xz;
+            vec2 n = uPortalNormal[i].xz;
+            vec2 q = vec2(dot(d, vec2(n.y, -n.x)) / 5.4, (dot(d, n) - 0.9) / 2.9);
+            c *= 1.0 - 0.34 * exp(-pow(dot(q, q), 1.6));
+          }
+          c = bounce(c, vP, N);
+          c = mix(c, mirror, uMirror * fresnel * mix(0.85, 0.5, wear));
+          c *= 1.0 - seam * 0.16;
           gl_FragColor = vec4(atmosphere(c, vP, 0.92), 1.0);
           ${OUTPUT}
         }`,

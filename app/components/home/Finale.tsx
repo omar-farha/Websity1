@@ -9,13 +9,13 @@ export default function Finale() {
         <ScenePoster name="door" />
       </div>
       <div className="sticky top-0 flex h-svh min-h-[520px] flex-col items-center justify-center px-5 text-center">
-        <h2 className="wide max-w-[13ch] text-[clamp(2.4rem,7vw,7.75rem)] uppercase [text-shadow:0_2px_40px_rgb(5_9_12/0.7)]">
+        <h2 className="wide max-w-[13ch] text-[clamp(2.4rem,7vw,7.75rem)] uppercase [text-shadow:0_2px_40px_rgb(255_255_255/0.7)]">
           Your next big idea starts here.
         </h2>
-        <p className="mt-6 text-lg text-bone md:text-xl [text-shadow:0_1px_16px_rgb(5_9_12/0.9)]">
+        <p className="mt-6 text-lg text-ink md:text-xl [text-shadow:0_1px_16px_rgb(255_255_255/0.9)]">
           Let&apos;s create something extraordinary together.
         </p>
-        <a href="#contact" className="btn btn-primary cut mt-8">
+        <a href="#contact" className="btn btn-quiet cut mt-8">
           Start your project
         </a>
       </div>

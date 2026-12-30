@@ -19,7 +19,7 @@ export default async function WorkPage() {
         {items.length > 0 ? (
           <WorkBrowser items={items} />
         ) : (
-          <p className="mt-8 max-w-[46ch] text-lg text-bone/75">
+          <p className="mt-8 max-w-[46ch] text-lg text-ink/75">
             The portfolio couldn&apos;t be loaded. Refresh the page, or message us and we&apos;ll send you our work.
           </p>
         )}

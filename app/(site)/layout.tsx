@@ -17,7 +17,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const pixels = await getPixelIds();
 
   return (
-    <div className={`site ${archivo.variable} min-h-screen bg-ink text-bone`}>
+    <div className={`site ${archivo.variable} min-h-screen bg-paper text-ink`}>
       <a
         href="#main"
         className="fixed left-4 top-3 z-[120] -translate-y-24 bg-teal px-5 py-3 font-semibold text-ink focus:translate-y-0"

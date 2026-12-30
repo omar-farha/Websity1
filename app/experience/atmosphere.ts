@@ -11,7 +11,6 @@ export function createDust(shared: SharedUniforms, count: number) {
     uniforms: { ...shared, uScale: { value: 1 } },
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
     vertexShader: /* glsl */ `
       uniform float uTime, uScale;
       varying float vA;
@@ -27,11 +26,11 @@ export function createDust(shared: SharedUniforms, count: number) {
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uCyan;
+      uniform vec3 uTeal;
       varying float vA;
       void main() {
         float r = length(gl_PointCoord - 0.5) * 2.0;
-        gl_FragColor = vec4(mix(uCyan, vec3(1.0), 0.35), pow(max(1.0 - r, 0.0), 2.0) * vA * 0.42);
+        gl_FragColor = vec4(uTeal, pow(max(1.0 - r, 0.0), 1.5) * vA * 0.6);
         #include <colorspace_fragment>
       }`,
   });
@@ -40,7 +39,7 @@ export function createDust(shared: SharedUniforms, count: number) {
   return points;
 }
 
-/** Light falling through the open bays, built from thin stacked slices. */
+/** Daylight falling through the open bays, built from thin stacked slices. */
 export function createShafts(
   shared: SharedUniforms,
   recesses: { x: number; y: number; z: number; size: number }[],
@@ -73,7 +72,7 @@ export function createShafts(
         float smoke = 0.5 + 0.8 * noise(vec2(vP.x * 0.7 - uTime * 0.05, vP.y * 0.8 + vP.z * 0.6 + uTime * 0.07));
         float d = distance(cameraPosition, vP);
         float fade = smoothstep(1.5, 6.0, d) * exp(-d * 0.045);
-        gl_FragColor = vec4(mix(uTeal, uCyan, 0.3) * across * along * smoke * fade * ${(0.13 / slices).toFixed(4)}, 1.0);
+        gl_FragColor = vec4(vec3(1.0, 0.99, 0.96) * across * along * smoke * fade * ${(0.5 / slices).toFixed(4)}, 1.0);
         ${OUTPUT}
       }`,
   });

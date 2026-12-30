@@ -77,7 +77,7 @@ export default function Navbar() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${
-        scrolled ? "bg-ink/80 backdrop-blur-md" : "bg-gradient-to-b from-ink/70 to-transparent"
+        scrolled ? "bg-paper/80 backdrop-blur-md" : "bg-gradient-to-b from-paper/70 to-transparent"
       }`}
     >
       <div className="mx-auto flex h-[72px] max-w-[1600px] items-center justify-between px-5 md:px-10">
@@ -92,8 +92,8 @@ export default function Navbar() {
                 <Link
                   href={item.href}
                   aria-current={active === item.label ? "true" : undefined}
-                  className={`relative flex h-11 items-center px-4 transition-colors after:absolute after:inset-x-4 after:bottom-1.5 after:h-0.5 after:origin-left after:bg-teal after:transition-transform after:duration-300 hover:text-bone ${
-                    active === item.label ? "text-bone after:scale-x-100" : "text-bone/70 after:scale-x-0"
+                  className={`relative flex h-11 items-center px-4 transition-colors after:absolute after:inset-x-4 after:bottom-1.5 after:h-0.5 after:origin-left after:bg-teal after:transition-transform after:duration-300 hover:text-ink ${
+                    active === item.label ? "text-ink after:scale-x-100" : "text-ink/70 after:scale-x-0"
                   }`}
                 >
                   {item.label}
@@ -118,7 +118,7 @@ export default function Navbar() {
         ref={dialogRef}
         onClose={() => setOpen(false)}
         aria-label="Menu"
-        className="m-0 h-dvh max-h-none w-full max-w-none bg-navy text-bone backdrop:bg-transparent"
+        className="m-0 h-dvh max-h-none w-full max-w-none bg-mist text-ink backdrop:bg-transparent"
       >
         <div className="flex h-full flex-col overflow-y-auto px-5 pb-8">
           <div className="flex h-[72px] shrink-0 items-center justify-between">
@@ -136,7 +136,7 @@ export default function Navbar() {
                     onClick={() => setOpen(false)}
                     aria-current={active === item.label ? "true" : undefined}
                     className={`wide block py-3 text-[clamp(2.5rem,13vw,4rem)] ${
-                      active === item.label ? "text-teal" : ""
+                      active === item.label ? "text-deep" : ""
                     }`}
                   >
                     {item.label}

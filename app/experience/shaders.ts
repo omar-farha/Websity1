@@ -1,10 +1,10 @@
 import * as THREE from "three";
 import { CHAMBER_Z, GALLERY_Z, PORTAL_COUNT } from "./space";
 
-// Real-time lights are replaced by one shared analytic model: the light lines
-// are infinite strips along the hall and each doorway is a soft area light.
-// Every surface evaluates them directly, so there are no shadow maps or light
-// loops to pay for and the glossy streaks on the walls come for free.
+// Real-time lights are replaced by one shared analytic model of a white room in
+// daylight: every surface gets a tone from the way it faces, darkens softly
+// where it meets another, and takes on colour near the teal lines and the
+// doorways. No shadow maps or light loops to pay for.
 
 export type SharedUniforms = ReturnType<typeof createSharedUniforms>;
 
@@ -14,7 +14,7 @@ export function createSharedUniforms() {
     uTime: { value: 0 },
     uTeal: { value: new THREE.Color("#0FC6C5") },
     uCyan: { value: new THREE.Color("#45F5ED") },
-    uFogColor: { value: new THREE.Color("#05090C") },
+    uFogColor: { value: new THREE.Color("#F6FAFA") },
     uFogDensity: { value: 0.024 },
     uGlowPos: { value: new THREE.Vector3(0, 4, -60) },
     uGlowPower: { value: 1 },
@@ -45,51 +45,50 @@ vec3 hallSection(float z) { // half width, shoulder height, ceiling height
   return vec3(17.0, 13.0, 24.0);
 }
 
-// Diffuse + glossy response to one strip light running along z.
-float strip(vec2 at, vec3 P, vec3 N, vec3 R, float rough, float gloss) {
+// How strongly a surface catches the colour of one strip running along z.
+float strip(vec2 at, vec3 P, vec3 N) {
   vec2 d = at - P.xy;
   float r = length(d) + 0.001;
-  float diffuse = (max(dot(N.xy, d / r), 0.0) * 0.9 + 0.03) / (r * r * 0.7 + r * 0.9 + 0.12);
-  float rl = length(R.xy) + 0.0001;
-  vec2 rd = R.xy / rl;
-  float t = dot(d, rd);
-  float miss = d.x * rd.y - d.y * rd.x;
-  float w = rough * max(t, 0.0) / rl * 0.35 + 0.05;
-  float spec = t > 0.0 ? exp(-miss * miss / (w * w)) / (1.0 + t * 0.55) : 0.0;
-  return diffuse + spec * gloss;
+  return (max(dot(N.xy, d / r), 0.0) * 0.9 + 0.1) / (r * r * 0.9 + r * 0.6 + 0.35);
 }
 
-vec3 hallLight(vec3 P, vec3 N, vec3 V, float rough, float gloss) {
+// Tone of a white surface: daylight from above and from the open side.
+float daylight(vec3 P, vec3 N) {
   vec3 s = hallSection(P.z);
-  vec3 R = reflect(-V, N);
-  float scale = s.x / 4.2;
-  vec3 c = uTeal * 0.15 * scale * strip(vec2(-s.x + 0.12, 0.12), P, N, R, rough, gloss);
-  c += uTeal * 0.11 * scale * strip(vec2(s.x - 0.12, 0.12), P, N, R, rough, gloss);
-  c += uCyan * 0.10 * scale * strip(vec2(-s.x + 0.1, s.y), P, N, R, rough, gloss);
-  // A cool, colourless wash from above keeps the stone from turning all teal.
-  c += vec3(0.62, 0.74, 0.80) * 0.11 * scale * strip(vec2(s.x * 0.18, s.z - 0.3), P, N, R, 0.9, gloss * 0.35);
+  float tone = 0.79 + 0.12 * N.y + 0.13 * max(N.x, 0.0) + 0.02 * max(-N.x, 0.0) - 0.07 * abs(N.z);
+  // contact shade along the foot of the wall, under the shoulder and the ceiling
+  float reach = s.x / 4.2;
+  tone *= 1.0 - 0.26 * exp(-max(P.y, 0.0) / (0.5 * reach));
+  tone *= 1.0 - 0.13 * exp(-abs(P.y - s.y) / (0.45 * reach)) * step(0.5, abs(N.x));
+  tone *= 1.0 - 0.16 * exp(-max(s.z - P.y, 0.0) / (0.9 * reach));
+  return tone;
+}
 
+// Colour thrown onto a white surface by the lines and the doorways.
+vec3 bounce(vec3 color, vec3 P, vec3 N) {
+  vec3 s = hallSection(P.z);
+  float k = strip(vec2(-s.x + 0.12, 0.12), P, N) + strip(vec2(s.x - 0.12, 0.12), P, N) * 0.8;
+  k += strip(vec2(-s.x + 0.1, s.y), P, N) * 0.7;
+  color = mix(color, color * vec3(0.30, 0.98, 0.97), clamp(k * 0.20, 0.0, 0.75));
   for (int i = 0; i < ${PORTAL_COUNT}; i++) {
     vec3 d = uPortalPos[i].xyz - P;
     float r2 = dot(d, d);
     vec3 L = d / sqrt(r2);
     float facing = max(dot(-L, uPortalNormal[i]), 0.0);
-    c += uPortalColor[i] * uPortalPos[i].w * (max(dot(N, L), 0.0) * 0.8 + 0.1) * facing * 5.0 / (r2 + 7.0);
+    float w = uPortalPos[i].w * (max(dot(N, L), 0.0) * 0.8 + 0.1) * facing * 5.0 / (r2 + 7.0);
+    vec3 hue = uPortalColor[i] / max(max(uPortalColor[i].r, uPortalColor[i].g), max(uPortalColor[i].b, 0.05));
+    color = mix(color, color * mix(vec3(1.0), hue, 0.7), clamp(w * 0.75, 0.0, 0.6));
   }
-
-  vec3 g = uGlowPos - P;
-  float gd = length(g);
-  c += uTeal * uGlowPower * 0.20 * max(dot(N, g / gd), 0.0) * exp(-gd * 0.022);
-  return c;
+  return color;
 }
 
-// Fog that catches the light at the end of the hall.
+// Bright haze: the far end of the hall dissolves into daylight.
 vec3 atmosphere(vec3 color, vec3 P, float amount) {
   vec3 ray = P - cameraPosition;
   float d = length(ray);
   float f = 1.0 - exp(-pow(d * uFogDensity, 1.35));
   float toward = max(dot(ray / d, normalize(uGlowPos - cameraPosition)), 0.0);
-  vec3 air = uFogColor * 0.9 + uTeal * uGlowPower * (pow(toward, 14.0) * 0.055 + pow(toward, 120.0) * 0.17);
+  vec3 air = mix(uFogColor * 0.93, vec3(1.0), pow(toward, 10.0) * min(uGlowPower, 1.0));
   return mix(color, air, f * amount);
 }
 
@@ -100,9 +99,5 @@ vec3 dither(vec3 c) {
 
 export const OUTPUT = /* glsl */ `
 #include <colorspace_fragment>
-// Drawing into the bloom pass stays linear, where the same noise would look
-// ten times stronger in the shadows.
-float ditherScale = linearToOutputTexel(vec4(0.01)).r > 0.02 ? 1.0 : 0.1;
-// Clamped last: one invalid pixel would be smeared over the screen by the bloom.
-gl_FragColor.rgb = max(mix(gl_FragColor.rgb, dither(gl_FragColor.rgb), ditherScale), 0.0);
+gl_FragColor.rgb = dither(gl_FragColor.rgb);
 `;
