@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { VISUALS } from "./ServiceVisuals";
+import { CITY_VISUALS, BLACK_VISUALS, VISUALS } from "./ServiceVisuals";
 
 const SERVICES = [
   { title: "Website Design", text: "A look that belongs to you, drawn screen by screen before any code is written." },
@@ -15,7 +15,8 @@ const SERVICES = [
 /** Six capabilities, one stage. Scrolling walks through them on every screen:
  * the stage sits beside the list on wide ones and stays above it on phones.
  * Hovering, focusing or tapping a service picks it directly. */
-export default function Services() {
+export default function Services({ scene = "hall" }: { scene?: "hall" | "hall-black" | "city" }) {
+  const visuals = { hall: VISUALS, city: CITY_VISUALS, "hall-black": BLACK_VISUALS }[scene];
   const [active, setActive] = useState(0);
   const id = useId();
   const sectionRef = useRef<HTMLElement>(null);
@@ -99,7 +100,7 @@ export default function Services() {
             className="cut cut-lg relative [container-type:inline-size] h-[min(75vw,40svh)] overflow-hidden bg-paper lg:sticky lg:top-24 lg:h-[min(calc(100svh-8rem),760px)]"
           >
             {/* The next visual waits, loaded, behind the current one. */}
-            {VISUALS.map(
+            {visuals.map(
               (Visual, i) =>
                 (i === active || i === active + 1) && (
                   <div key={i} className={`absolute inset-0 ${i === active ? "appear" : "invisible"}`}>

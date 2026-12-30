@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { HOMES, useHome, within } from "@/app/lib/look";
 import Logo from "./Logo";
 
 const ITEMS = [
@@ -17,7 +18,7 @@ function useActiveItem(pathname: string) {
   const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
-    if (pathname !== "/") {
+    if (!(pathname in HOMES)) {
       setActive(pathname.startsWith("/work") || pathname.startsWith("/projects") ? "Work" : null);
       return;
     }
@@ -48,6 +49,8 @@ export default function Navbar() {
   const active = useActiveItem(pathname);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const home = useHome();
+  const inHome = (href: string) => within(home, href);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -81,7 +84,7 @@ export default function Navbar() {
       }`}
     >
       <div className="mx-auto flex h-[72px] max-w-[1600px] items-center justify-between px-5 md:px-10">
-        <Link href="/" aria-label="Websity home" className="-m-2 p-2">
+        <Link href={home} aria-label="Websity home" className="-m-2 p-2">
           <Logo />
         </Link>
 
@@ -90,7 +93,7 @@ export default function Navbar() {
             {ITEMS.map((item) => (
               <li key={item.label}>
                 <Link
-                  href={item.href}
+                  href={inHome(item.href)}
                   aria-current={active === item.label ? "true" : undefined}
                   className={`relative flex h-11 items-center px-4 transition-colors after:absolute after:inset-x-4 after:bottom-1.5 after:h-0.5 after:origin-left after:bg-teal after:transition-transform after:duration-300 hover:text-ink ${
                     active === item.label ? "text-ink after:scale-x-100" : "text-ink/70 after:scale-x-0"
@@ -132,7 +135,7 @@ export default function Navbar() {
               {ITEMS.map((item) => (
                 <li key={item.label}>
                   <Link
-                    href={item.href}
+                    href={inHome(item.href)}
                     onClick={() => setOpen(false)}
                     aria-current={active === item.label ? "true" : undefined}
                     className={`wide block py-3 text-[clamp(2.5rem,13vw,4rem)] ${
@@ -145,7 +148,7 @@ export default function Navbar() {
               ))}
             </ul>
           </nav>
-          <Link href="/#contact" onClick={() => setOpen(false)} className="btn btn-primary cut w-full">
+          <Link href={inHome("/#contact")} onClick={() => setOpen(false)} className="btn btn-primary cut w-full">
             Start a project
           </Link>
         </div>

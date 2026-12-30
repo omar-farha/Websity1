@@ -4,10 +4,44 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { Experience } from "@/app/experience/Experience";
+import type { ExperienceOptions } from "@/app/experience/Experience";
 import type { WorkItem } from "@/app/lib/portfolio";
 import { walkInSteps } from "./hallSteps";
 import ScenePoster from "./ScenePoster";
+
+/** What the page asks of a 3D scene; the halls and the city all answer it. */
+type Experience = {
+  prepare(): Promise<void>;
+  resize(): void;
+  dispose(): void;
+  setChapter(value: number): void;
+  setPointer(x: number, y: number): void;
+  setHover(index: number, on: boolean): void;
+  setVisible(visible: boolean): void;
+  enter(index: number, done: () => void): void;
+};
+type SceneName = "hall" | "hall-black" | "city";
+
+type SceneOptions = Omit<ExperienceOptions, "quality">;
+
+/** Builds the scene, or returns null on a device that should not run it. */
+async function loadScene(scene: SceneName): Promise<((options: SceneOptions) => Experience) | null> {
+  if (scene === "hall-black") {
+    // Its own quality levels: the black hall glows on strong graphics cards.
+    const quality = (await import("@/app/experience-black/quality")).pickQuality();
+    if (!quality) return null;
+    const { Experience: Hall } = await import("@/app/experience-black/Experience");
+    return (options) => new Hall({ ...options, quality });
+  }
+  const quality = (await import("@/app/experience/quality")).pickQuality();
+  if (!quality) return null;
+  if (scene === "city") {
+    const { City } = await import("@/app/city/City");
+    return (options) => new City({ ...options, quality });
+  }
+  const { Experience: Hall } = await import("@/app/experience/Experience");
+  return (options) => new Hall({ ...options, quality });
+}
 
 type Status = "waiting" | "on" | "off";
 
@@ -46,7 +80,15 @@ function chapterAt(ranges: Range[], y: number) {
 
 /** The hero and the three doorways, with the 3D hall fixed behind the page.
  * All text and links are ordinary HTML; the canvas only adds to them. */
-export default function Journey({ projects, children }: { projects: WorkItem[]; children: React.ReactNode }) {
+export default function Journey({
+  projects,
+  scene = "hall",
+  children,
+}: {
+  projects: WorkItem[];
+  scene?: SceneName;
+  children: React.ReactNode;
+}) {
   const router = useRouter();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const experienceRef = useRef<Experience | null>(null);
@@ -111,16 +153,12 @@ export default function Journey({ projects, children }: { projects: WorkItem[]; 
     const onHidden = () => experience?.setVisible(stages.size > 0 && !document.hidden);
 
     const start = async () => {
-      const { pickQuality } = await import("@/app/experience/quality");
-      const quality = pickQuality();
-      if (cancelled) return;
-      if (!quality) return setStatus("off");
       try {
-        const { Experience } = await import("@/app/experience/Experience");
+        const create = await loadScene(scene);
         if (cancelled) return;
-        const created = new Experience({
+        if (!create) return setStatus("off");
+        const created = create({
           canvas,
-          quality,
           screens: projects.map((p) => ({
             wide: p.image,
             tall: p.mobileImage ?? p.image,
@@ -197,7 +235,7 @@ export default function Journey({ projects, children }: { projects: WorkItem[]; 
       experience?.dispose();
       experienceRef.current = null;
     };
-  }, [projects]);
+  }, [projects, scene]);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -219,7 +257,7 @@ export default function Journey({ projects, children }: { projects: WorkItem[]; 
   return (
     <div data-journey={status}>
       <div className="fixed inset-x-0 top-0 h-lvh" aria-hidden>
-        <ScenePoster name="hero" priority />
+        <ScenePoster name={({ hall: "hero", "hall-black": "black-hero", city: "city" } as const)[scene]} priority />
         <canvas
           ref={canvasRef}
           className={`absolute inset-0 h-full w-full transition-opacity duration-1000 ${
@@ -286,7 +324,7 @@ export default function Journey({ projects, children }: { projects: WorkItem[]; 
                     {/* keeps the words readable over whatever is behind them */}
                     <div
                       aria-hidden
-                      className="absolute -inset-x-[45%] -bottom-24 -top-24 -z-10 bg-[radial-gradient(closest-side,rgb(255_255_255/0.86),rgb(255_255_255/0.6)_55%,transparent)]"
+                      className="absolute -inset-x-[45%] -bottom-24 -top-24 -z-10 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-paper)_86%,transparent),color-mix(in_srgb,var(--color-paper)_60%,transparent)_55%,transparent)]"
                     />
                     <p className="text-ink/75">{project.kind}</p>
                     <h2 className="wide mt-2 text-[clamp(2.25rem,4.3vw,4.75rem)]">{project.name}</h2>

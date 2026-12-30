@@ -2,7 +2,7 @@ export default function Hero() {
   return (
     <section id="top" data-stage data-chapter={0} className="relative h-svh min-h-[560px]">
       <div
-        className="absolute inset-0 bg-[linear-gradient(to_top,transparent,rgb(255_255_255/0.72)_28%,rgb(255_255_255/0.45)_55%,transparent_85%)]"
+        className="absolute inset-0 bg-[linear-gradient(to_top,transparent,color-mix(in_srgb,var(--color-paper)_72%,transparent)_28%,color-mix(in_srgb,var(--color-paper)_45%,transparent)_55%,transparent_85%)]"
         aria-hidden
       />
       <div className="relative mx-auto flex h-full max-w-[1600px] flex-col justify-end px-5 pb-8 md:px-10 md:pb-10">

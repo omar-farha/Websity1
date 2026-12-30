@@ -36,7 +36,7 @@ function Card({ item, index, eager }: { item: WorkItem; index: number; eager: bo
             className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03] group-data-[on=true]:scale-[1.03]"
           />
           {wide && item.mobileImage && (
-            <span className="absolute -bottom-[8%] right-[6%] block aspect-[39/80] h-[76%] overflow-hidden rounded-lg border-2 border-ink shadow-[0_20px_50px_rgb(7_60_66/0.3)] transition-transform duration-700 ease-out group-hover:-translate-y-[6%] group-data-[on=true]:-translate-y-[10%] lg:rounded-2xl lg:border-4">
+            <span className="absolute -bottom-[8%] right-[6%] block aspect-[39/80] h-[76%] overflow-hidden rounded-lg border-2 border-[#16252b] shadow-[0_20px_50px_rgb(7_60_66/0.3)] transition-transform duration-700 ease-out group-hover:-translate-y-[6%] group-data-[on=true]:-translate-y-[10%] lg:rounded-2xl lg:border-4">
               <Image src={item.mobileImage} alt="" fill sizes="180px" className="object-cover object-top" />
             </span>
           )}
@@ -125,11 +125,11 @@ export default function WorkBrowser({ items }: { items: WorkItem[] }) {
                 aria-pressed={on}
                 onClick={() => setType(t.name)}
                 className={`cut inline-flex min-h-12 shrink-0 items-center gap-2 px-5 font-medium transition-colors [--cut:8px] ${
-                  on ? "bg-teal text-ink focus-visible:!outline-ink" : "bg-mist text-ink hover:bg-line"
+                  on ? "bg-teal text-on-teal focus-visible:!outline-on-teal" : "bg-mist text-ink hover:bg-line"
                 }`}
               >
                 {t.name ?? "All projects"}
-                <span className={`tabular-nums ${on ? "text-ink/75" : "text-smoke"}`}>{t.count}</span>
+                <span className={`tabular-nums ${on ? "text-on-teal/75" : "text-smoke"}`}>{t.count}</span>
               </button>
             );
           })}

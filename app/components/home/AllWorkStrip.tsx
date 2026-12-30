@@ -3,13 +3,13 @@ import type { WorkItem } from "@/app/lib/portfolio";
 import { countTypes, workHref } from "@/app/lib/portfolio";
 
 /** The way out of the hall and into the complete, organised portfolio. */
-export default function AllWorkStrip({ items }: { items: WorkItem[] }) {
+export default function AllWorkStrip({ items, heading = "Three doors here." }: { items: WorkItem[]; heading?: string }) {
   return (
     <section id="all-work" data-chapter={4} data-anchor className="relative z-10 bg-paper px-5 py-20 md:px-10 md:py-28">
       <div className="mx-auto grid max-w-[1520px] items-end gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
         <div>
           <h2 className="wide text-[clamp(2.25rem,5.4vw,5.75rem)]">
-            Three doors here. {items.length} projects in total.
+            {heading} {items.length} projects in total.
           </h2>
           <Link href="/work" className="btn btn-primary cut mt-8">
             See all projects

@@ -18,7 +18,7 @@ function Set({ children, glow = "50% 60%", depth = "1400px" }: { children: React
     <div
       aria-hidden
       className="absolute inset-0"
-      style={{ perspective: depth, background: `radial-gradient(60% 55% at ${glow}, #8fe6e2, #d5f1f0 60%, #e6f3f3)` }}
+      style={{ perspective: depth, background: `radial-gradient(60% 55% at ${glow}, var(--stage-near), var(--stage-mid) 60%, var(--stage-far))` }}
     >
       <div className="absolute inset-0 [transform-style:preserve-3d]">{children}</div>
     </div>
@@ -58,7 +58,7 @@ function Development() {
       <Screen
         src={`${SHOTS}/fashion-store-e-commerce-website-mobile.webp`}
         sizes="16vw"
-        className="bottom-[8%] right-[9%] aspect-[39/80] h-[66%] rounded-[clamp(12px,1.6vw,22px)] border-[5px] border-ink [transform:translateZ(120px)_rotateY(-14deg)]"
+        className="bottom-[8%] right-[9%] aspect-[39/80] h-[66%] rounded-[clamp(12px,1.6vw,22px)] border-[5px] border-[#16252b] [transform:translateZ(120px)_rotateY(-14deg)]"
       />
     </Set>
   );
@@ -78,7 +78,7 @@ function Commerce() {
           key={s.src}
           src={`${SHOTS}/${s.src}-mobile.webp`}
           sizes="20vw"
-          className={`top-[14%] aspect-[39/78] w-[34%] rounded-[clamp(12px,1.6vw,22px)] border-[5px] border-ink ${s.at}`}
+          className={`top-[14%] aspect-[39/78] w-[34%] rounded-[clamp(12px,1.6vw,22px)] border-[5px] border-[#16252b] ${s.at}`}
         />
       ))}
     </Set>
@@ -93,7 +93,7 @@ function Platforms() {
         {[-150, -75].map((z) => (
           <span
             key={z}
-            className="absolute inset-0 border border-teal/60 bg-white/70"
+            className="absolute inset-0 border border-teal/60 bg-paper/70"
             style={{ transform: `translateZ(${z}px)` }}
           />
         ))}
@@ -111,8 +111,8 @@ function Dashboards() {
   const bars = [38, 62, 48, 80, 57, 92, 70];
   return (
     <Set glow="60% 70%">
-      <div className="cut absolute left-[9%] top-[17%] grid aspect-[16/11] w-[84%] grid-cols-[14%_1fr] bg-white shadow-[0_30px_80px_rgb(7_60_66/0.28)] [transform:rotateX(10deg)_rotateY(-18deg)_rotateZ(2deg)]">
-        <span className="flex flex-col items-center gap-[7%] bg-ink py-[22%]">
+      <div className="cut absolute left-[9%] top-[17%] grid aspect-[16/11] w-[84%] grid-cols-[14%_1fr] bg-paper shadow-[0_30px_80px_rgb(7_60_66/0.28)] [transform:rotateX(10deg)_rotateY(-18deg)_rotateZ(2deg)]">
+        <span className="flex flex-col items-center gap-[7%] bg-[#0f2930] py-[22%]">
           {[1, 0, 0, 0, 0].map((on, i) => (
             <span key={i} className={`aspect-square w-[42%] ${on ? "bg-teal" : "bg-white/25"}`} />
           ))}
@@ -142,18 +142,18 @@ function Dashboards() {
 
 /** The hall you just walked through, unfolded into planes. Depths follow the
  * stage's width, or the far end would slide out of view on a phone. */
-function Experiences() {
+function Experiences({ black = false }: { black?: boolean }) {
   return (
     <Set glow="50% 50%" depth="220cqw">
       {[0, 1, 2, 3, 4].map((i) => (
         <span
           key={i}
-          className="absolute inset-[10%] border-[clamp(8px,1.4vw,20px)] border-white outline outline-1 -outline-offset-[clamp(8px,1.4vw,20px)] outline-teal"
+          className="absolute inset-[10%] border-[clamp(8px,1.4vw,20px)] border-(--stage-frame) outline outline-1 -outline-offset-[clamp(8px,1.4vw,20px)] outline-teal"
           style={{ transform: `rotateY(-22deg) translateZ(${19 - i * 30}cqw)` }}
         />
       ))}
       <Screen
-        src="/scene/white-door-wide.webp"
+        src={`/scene/${black ? "black" : "white"}-door-wide.webp`}
         sizes="30vw"
         className="inset-[10%] [transform:rotateY(-22deg)_translateZ(-132cqw)]"
       />
@@ -161,4 +161,21 @@ function Experiences() {
   );
 }
 
+const BlackHall = () => <Experiences black />;
+
+/** A piece of the model city, held up like a board. */
+function CityBoard() {
+  return (
+    <Set>
+      <Screen
+        src="/scene/white-city-wide.webp"
+        sizes="40vw"
+        className="left-[10%] top-[18%] aspect-[16/10] w-[82%] [transform:rotateX(24deg)_rotateZ(-7deg)]"
+      />
+    </Set>
+  );
+}
+
+export const CITY_VISUALS = [Design, Development, Commerce, Platforms, Dashboards, CityBoard];
+export const BLACK_VISUALS = [Design, Development, Commerce, Platforms, Dashboards, BlackHall];
 export const VISUALS = [Design, Development, Commerce, Platforms, Dashboards, Experiences];

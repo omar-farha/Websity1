@@ -86,7 +86,7 @@ export default function ContactForm({ categories }: { categories: string[] }) {
                 />
               )}
               {(error || hint) && (
-                <p id={`lead-${field.name}-note`} className={`mt-1.5 text-sm ${error ? "text-[#b3261e]" : "text-smoke"}`}>
+                <p id={`lead-${field.name}-note`} className={`mt-1.5 text-sm ${error ? "text-alert" : "text-smoke"}`}>
                   {error ?? hint}
                 </p>
               )}
@@ -103,7 +103,7 @@ export default function ContactForm({ categories }: { categories: string[] }) {
         </label>
       </div>
 
-      <div aria-live="polite">{state.error && <p className="mt-6 text-[#b3261e]">{state.error}</p>}</div>
+      <div aria-live="polite">{state.error && <p className="mt-6 text-alert">{state.error}</p>}</div>
 
       <button type="submit" disabled={pending} className="btn btn-primary cut mt-7 w-full disabled:opacity-60">
         {pending ? "Sending" : "Send message"}

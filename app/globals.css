@@ -10,7 +10,42 @@
   --color-line: #d3e0e1;
   --color-teal: #0fc6c5;
   --color-cyan: #45f5ed;
-  --color-deep: #067a7b; /* teal dark enough to read as text on white */
+  --color-deep: #067a7b; /* teal that reads as text on the page */
+  --color-on-teal: #07191e;
+  --color-alert: #b3261e;
+}
+
+/* Inside the pictures and frames drawn in CSS. */
+.site {
+  --stage-near: #8fe6e2;
+  --stage-mid: #d5f1f0;
+  --stage-far: #e6f3f3;
+  --stage-frame: #ffffff;
+  --frame: linear-gradient(160deg, #ffffff, #d9e5e6 70%);
+}
+
+/* The black design: the same names, other values. The attribute carries the
+ * look over to the pages every design shares; see app/lib/look.ts. */
+.site:has(.black),
+[data-look="black"] .site {
+  --color-paper: #05090c;
+  --color-mist: #08151b;
+  --color-ink: #f3f7f7;
+  --color-smoke: #8b9a9e;
+  --color-line: #1a2b32;
+  --color-deep: #45f5ed;
+  --color-alert: #ff9d8c;
+  --stage-near: #0d3f43;
+  --stage-mid: #08181d;
+  --stage-far: #05090c;
+  --stage-frame: #14282f;
+  --frame: linear-gradient(160deg, #1b2a30, #0a1216 55%);
+  color-scheme: dark;
+}
+:root:has(.black),
+[data-look="black"] {
+  background: #05090c;
+  scrollbar-color: #1f4148 #05090c;
 }
 
 /* The site is light only, whatever the visitor's system setting. */
@@ -75,6 +110,18 @@ body {
   outline-offset: -5px;
 }
 
+/* The city design is made of card and paper: soft corners instead of cut ones. */
+:is(.city, [data-look="city"]) .cut {
+  clip-path: none;
+  border-radius: 10px;
+}
+:is(.city, [data-look="city"]) .cut-lg {
+  border-radius: clamp(14px, 1.6vw, 24px);
+}
+:is(.city, [data-look="city"]) .btn {
+  border-radius: 999px;
+}
+
 .btn {
   display: inline-flex;
   min-height: 52px;
@@ -87,23 +134,34 @@ body {
 }
 .btn-primary {
   background: var(--color-teal);
-  color: var(--color-ink);
+  color: var(--color-on-teal);
 }
 .btn-primary:hover {
   background: #35d9d6;
 }
 .site .btn-primary:focus-visible {
-  outline-color: var(--color-ink);
+  outline-color: var(--color-on-teal);
 }
 .btn-quiet {
   background: var(--color-ink);
   color: var(--color-paper);
 }
 .btn-quiet:hover {
-  background: #12343d;
+  background: color-mix(in srgb, var(--color-ink) 86%, var(--color-teal));
 }
 .site .btn-quiet:focus-visible {
-  outline-color: var(--color-cyan);
+  outline-color: var(--color-paper);
+}
+:is(.black, [data-look="black"]) .btn-quiet {
+  background: rgb(243 247 247 / 0.1);
+  color: var(--color-ink);
+}
+:is(.black, [data-look="black"]) .btn-quiet:hover {
+  background: rgb(243 247 247 / 0.2);
+}
+.site :is(.black, [data-look="black"]) .btn-quiet:focus-visible,
+[data-look="black"] .site .btn-quiet:focus-visible {
+  outline-color: var(--color-deep);
 }
 
 .link {
@@ -122,7 +180,7 @@ body {
 .doorway {
   position: relative;
   padding: clamp(8px, 1.1vw, 16px);
-  background: linear-gradient(160deg, #ffffff, #d9e5e6 70%);
+  background: var(--frame);
 }
 .doorway::before {
   content: "";
@@ -203,7 +261,7 @@ body {
   border-color: var(--color-deep);
 }
 .field[aria-invalid="true"] {
-  border-color: #b3261e;
+  border-color: var(--color-alert);
 }
 
 .no-scrollbar {
