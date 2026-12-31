@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "4.5mb",
     },
   },
+  // Addresses shared while several homepages were being compared.
+  async redirects() {
+    return ["/city", "/black"].map((source) => ({ source, destination: "/", permanent: false }));
+  },
   async headers() {
     return ["/scene/:path*", "/projects/shots/:path*", "/projects/covers/:path*"].map((source) => ({
       source,

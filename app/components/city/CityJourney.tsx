@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { City, CityOptions } from "@/app/city/City";
-import { walkInSteps } from "@/app/components/home/hallSteps";
+import { walkInSteps } from "./steps";
 import { isNight, onDaylight } from "@/app/lib/daylight";
 
 type Status = "waiting" | "on" | "off";
@@ -131,7 +131,7 @@ export default function CityJourney({ projects, sheet, featured, floors, showcas
 
     const start = async () => {
       try {
-        const quality = (await import("@/app/experience/quality")).pickQuality();
+        const quality = (await import("@/app/city/quality")).pickQuality();
         if (cancelled) return;
         if (!quality) return setStatus("off");
         const { City } = await import("@/app/city/City");

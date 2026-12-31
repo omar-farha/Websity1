@@ -17,35 +17,7 @@
 
 /* Inside the pictures and frames drawn in CSS. */
 .site {
-  --stage-near: #8fe6e2;
-  --stage-mid: #d5f1f0;
-  --stage-far: #e6f3f3;
-  --stage-frame: #ffffff;
   --frame: linear-gradient(160deg, #ffffff, #d9e5e6 70%);
-}
-
-/* The black design: the same names, other values. The attribute carries the
- * look over to the pages every design shares; see app/lib/look.ts. */
-.site:has(.black),
-[data-look="black"] .site {
-  --color-paper: #05090c;
-  --color-mist: #08151b;
-  --color-ink: #f3f7f7;
-  --color-smoke: #8b9a9e;
-  --color-line: #1a2b32;
-  --color-deep: #45f5ed;
-  --color-alert: #ff9d8c;
-  --stage-near: #0d3f43;
-  --stage-mid: #08181d;
-  --stage-far: #05090c;
-  --stage-frame: #14282f;
-  --frame: linear-gradient(160deg, #1b2a30, #0a1216 55%);
-  color-scheme: dark;
-}
-:root:has(.black),
-[data-look="black"] {
-  background: #05090c;
-  scrollbar-color: #1f4148 #05090c;
 }
 
 /* The site is light only, whatever the visitor's system setting. */
@@ -87,32 +59,21 @@ body {
   outline-offset: 3px;
 }
 
-/* The doorways' cut corners, reused on every framed surface and button. */
+/* The city is made of card and paper: every framed surface has soft corners. */
 .cut {
-  --cut: 12px;
-  clip-path: polygon(
-    var(--cut) 0,
-    calc(100% - var(--cut)) 0,
-    100% var(--cut),
-    100% calc(100% - var(--cut)),
-    calc(100% - var(--cut)) 100%,
-    var(--cut) 100%,
-    0 calc(100% - var(--cut)),
-    0 var(--cut)
-  );
+  border-radius: 10px;
 }
 .cut-lg {
-  --cut: clamp(14px, 2vw, 28px);
+  border-radius: clamp(14px, 1.6vw, 24px);
 }
 
-/* A clip-path also clips outlines, so cut elements draw focus inside. */
+/* Focus is drawn inside, where a clipped parent cannot hide it. */
 .site .cut:focus-visible {
   outline-offset: -5px;
 }
 
 /* The city, by day: painted card under a pale sky. */
-.site:has(.city),
-[data-look="city"] .site {
+.site {
   --color-paper: #f3f9f8;
   --color-mist: #dcebeb;
   --color-smoke: #485c62;
@@ -120,8 +81,7 @@ body {
   --color-deep: #04696b;
 }
 /* And by night, when the visitor turns the lights on. */
-[data-night] .site:has(.city),
-[data-night][data-look="city"] .site {
+[data-night] .site {
   --color-paper: #08141a;
   --color-mist: #0c1c23;
   --color-ink: #f0f7f7;
@@ -132,8 +92,7 @@ body {
   --frame: linear-gradient(160deg, #1b2a30, #0a1216 55%);
   color-scheme: dark;
 }
-[data-night][data-look="city"],
-[data-night]:has(.city) {
+[data-night] {
   background: #08141a;
   scrollbar-color: #1f4148 #08141a;
 }
@@ -169,20 +128,9 @@ body {
   display: none;
 }
 
-/* The city design is made of card and paper: soft corners instead of cut ones. */
-:is(.city, [data-look="city"]) .cut {
-  clip-path: none;
-  border-radius: 10px;
-}
-:is(.city, [data-look="city"]) .cut-lg {
-  border-radius: clamp(14px, 1.6vw, 24px);
-}
-:is(.city, [data-look="city"]) .btn {
-  border-radius: 999px;
-}
-
 .btn {
   display: inline-flex;
+  border-radius: 999px;
   min-height: 52px;
   align-items: center;
   justify-content: center;
@@ -211,18 +159,6 @@ body {
 .site .btn-quiet:focus-visible {
   outline-color: var(--color-paper);
 }
-:is(.black, [data-look="black"]) .btn-quiet {
-  background: rgb(243 247 247 / 0.1);
-  color: var(--color-ink);
-}
-:is(.black, [data-look="black"]) .btn-quiet:hover {
-  background: rgb(243 247 247 / 0.2);
-}
-.site :is(.black, [data-look="black"]) .btn-quiet:focus-visible,
-[data-look="black"] .site .btn-quiet:focus-visible {
-  outline-color: var(--color-deep);
-}
-
 .link {
   text-decoration: underline;
   text-decoration-color: var(--color-teal);
@@ -275,33 +211,6 @@ body {
 }
 .appear {
   animation: appear 0.9s ease-out backwards;
-}
-
-/* The process doorways light up one after another as they scroll in. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    @keyframes light-up {
-      from {
-        opacity: 0.25;
-      }
-    }
-    .light-up {
-      animation: light-up linear both;
-      animation-timeline: view();
-      animation-range: entry 40% cover 38%;
-    }
-  }
-}
-/* Browsers without scroll animations light each one once, on arrival. */
-@supports not (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .light-up {
-      transition: opacity 0.8s ease-out;
-    }
-    .light-up[data-on="false"] {
-      opacity: 0.25;
-    }
-  }
 }
 
 .field {
@@ -384,9 +293,4 @@ body {
   to {
     transform: translateY(200%);
   }
-}
-
-/* Without the canvas, the finale shows a still of the last doorway. */
-[data-journey="off"] ~ .finale .finale-still {
-  display: block;
 }

@@ -1,5 +1,5 @@
 import { INSTAGRAM_URL, LINKEDIN_URL, WHATSAPP_URL } from "@/app/lib/site";
-import HomeLink from "./HomeLink";
+import Link from "next/link";
 import Logo from "./Logo";
 
 const PAGES = [
@@ -27,9 +27,9 @@ export default function Footer() {
             <ul className="flex flex-wrap gap-x-7">
               {PAGES.map((page) => (
                 <li key={page.label}>
-                  <HomeLink href={page.href} className={linkClass}>
+                  <Link href={page.href} className={linkClass}>
                     {page.label}
-                  </HomeLink>
+                  </Link>
                 </li>
               ))}
             </ul>

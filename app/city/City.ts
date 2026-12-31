@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Quality } from "@/app/experience/quality";
+import type { Quality } from "./quality";
 import { boxes, coverRect, createLandmark, type Landmark, type Rect } from "./landmark";
 import { Palette, createCityUniforms, growingShadow, inkMaterial, waterMaterial } from "./materials";
 import { CELL, PLOT, TALL, TOWER, WIDE, WORKS, planCity, riverAt, seeded, type Box, type Layout } from "./plan";

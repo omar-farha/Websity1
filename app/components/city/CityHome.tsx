@@ -1,7 +1,6 @@
 import { pickFeatured, toWorkItem, type WorkItem } from "@/app/lib/portfolio";
 import { getVisibleProjects } from "@/app/lib/projects";
 import { citySheet } from "@/app/lib/citySheet";
-import { DAYLIGHT_SCRIPT } from "@/app/lib/daylightScript";
 import Contact from "@/app/components/home/Contact";
 import CityJourney from "./CityJourney";
 import { CityFinale, CityHero, CityMap, CityProject, CityServices, CityStudio, SERVICES } from "./CitySections";
@@ -31,7 +30,6 @@ export default async function CityHome() {
 
   return (
     <>
-      <script dangerouslySetInnerHTML={{ __html: DAYLIGHT_SCRIPT }} />
       <CityJourney
         projects={items.map((item) => ({ name: item.name, href: `/projects/${item.slug}` }))}
         sheet={{ ...citySheet(inPageOrder.map((p) => p.image)), place }}

@@ -3,6 +3,7 @@ import Footer from "@/app/components/site/Footer";
 import Navbar from "@/app/components/site/Navbar";
 import Pixels from "@/app/components/site/Pixels";
 import SmoothScroll from "@/app/components/site/SmoothScroll";
+import { DAYLIGHT_SCRIPT } from "@/app/lib/daylightScript";
 import { getPixelIds } from "@/app/lib/settings";
 
 // The public site's single typeface, loaded with its width axis so one file
@@ -18,6 +19,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
   return (
     <div className={`site ${archivo.variable} min-h-screen bg-paper text-ink`}>
+      <script dangerouslySetInnerHTML={{ __html: DAYLIGHT_SCRIPT }} />
       <a
         href="#main"
         className="fixed left-4 top-3 z-[120] -translate-y-24 bg-teal px-5 py-3 font-semibold text-on-teal focus:translate-y-0"

@@ -1,5 +1,5 @@
-import HallHome from "@/app/components/home/HallHome";
+import CityHome from "@/app/components/city/CityHome";
 
 export default function Home() {
-  return <HallHome />;
+  return <CityHome />;
 }

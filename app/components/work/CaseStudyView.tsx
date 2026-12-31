@@ -4,7 +4,6 @@ import type { CaseStudy, Shot } from "@/app/lib/caseStudies";
 import type { WorkItem } from "@/app/lib/portfolio";
 import type { Project } from "@/app/lib/projects";
 import { hasRealTestimonial } from "@/app/lib/projectDisplay";
-import HomeLink from "@/app/components/site/HomeLink";
 import InView from "@/app/components/site/InView";
 import { hostOf } from "@/app/lib/site";
 
@@ -183,9 +182,9 @@ export default function CaseStudyView({
         <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-8">
           <h2 className="wide max-w-[18ch] text-[clamp(1.9rem,4.4vw,4.25rem)]">Want something made for you?</h2>
           <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
-            <HomeLink href="/#contact" className="btn btn-primary cut">
+            <Link href="/#contact" className="btn btn-primary cut">
               Start your project
-            </HomeLink>
+            </Link>
             {item.live && (
               <a href={item.live} target="_blank" rel="noopener noreferrer" className="link inline-flex min-h-11 items-center break-all">
                 {hostOf(item.live)}
