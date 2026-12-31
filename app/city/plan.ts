@@ -8,40 +8,46 @@ export type Site = { x: number; z: number };
 export type Box = { x: number; y: number; z: number; w: number; h: number; d: number; delay: number; tint?: number };
 
 export type Layout = {
-  /** One place per project; the first three are the featured ones. */
+  /** One place per project; the first few are the ones scrolling visits. */
   sites: Site[];
   /** Half the width of the river, and where it runs. */
   river: { x: number; half: number; bend: number };
+  pyramids: (Site & { base: number; height: number })[];
+  obelisk: Site;
+  boats: number[];
 };
+
+/** Projects the camera stops at stand in the first places. */
+export const STOPS = 6;
 
 const at = (list: [number, number][]) => list.map(([x, z]) => ({ x, z }));
 
 /** Wide screens: projects ring the middle, where the headline stands. */
 export const WIDE: Layout = {
   sites: at([
-    [-32, -8], [32, -8], [-32, -32],
-    [-16, 16], [16, 16], [32, -32], [-16, -56], [16, -56],
-    [-32, 16], [32, 16], [-48, -32], [48, -32], [-40, -56], [40, -56],
-    [-48, -8], [48, -8], [-16, -80], [16, -80], [-40, -80], [40, -80],
+    [-32, -8], [32, -8], [-32, -32], [32, -32], [-16, 16], [16, 16],
+    [-48, -8], [48, -8],
+    [-32, 16], [32, 16], [-48, -32], [48, -32], [-56, -56], [56, -56],
+    [-64, -8], [64, -8], [-64, -32], [64, -32], [-32, 32], [32, 32],
   ]),
   river: { x: 0, half: 4.2, bend: 2.6 },
+  pyramids: [{ x: -26, z: -84, base: 38, height: 25 }, { x: 16, z: -90, base: 32, height: 21 }, { x: 44, z: -80, base: 17, height: 11 }],
+  obelisk: { x: 0, z: 0 },
+  boats: [22, -30, -52],
 };
 
 /** Phones: three columns, above and below the headline. */
 export const TALL: Layout = {
   sites: at([
-    [-16, 32], [16, 32], [0, -40],
-    [0, 32], [-16, 48], [0, 48], [16, 48], [-16, -40], [16, -40],
-    [-16, -56], [0, -56], [16, -56], [-16, -72], [0, -72], [16, -72],
-    [-16, -88], [0, -88], [16, -88], [-16, -104], [16, -104],
+    [-16, 56], [16, 56], [0, 56], [-16, 24], [16, 24], [0, 24],
+    [-16, -8], [0, -8], [16, -8], [-16, -32], [0, -32], [16, -32],
+    [-16, -56], [0, -56], [16, -56], [-16, 80], [0, 80], [16, 80], [-16, 104], [16, 104],
   ]),
-  river: { x: -36, half: 4.2, bend: 2.6 },
+  river: { x: -30, half: 4.2, bend: 2.6 },
+  pyramids: [{ x: -13, z: -92, base: 30, height: 25 }, { x: 14, z: -102, base: 24, height: 19 }],
+  obelisk: { x: 8, z: 40 },
+  boats: [30, -20, -60],
 };
-
-/** The tower of services, the building site, and the plot still for sale. */
-export const TOWER: Site = { x: 80, z: 8 };
-export const WORKS: Site = { x: 128, z: -8 };
-export const PLOT: Site = { x: 104, z: -72 };
 
 export const riverAt = (layout: Layout, z: number) => layout.river.x + Math.sin(z / 19) * layout.river.bend;
 
@@ -54,22 +60,19 @@ export function seeded(seed: number) {
 }
 
 /** How tall the city may be here, so that nothing hides a project. */
-function ceiling(sites: Site[], x: number, z: number) {
-  let limit = 9.5;
+function ceiling(layout: Layout, sites: Site[], x: number, z: number) {
+  let limit = 7;
+  // open desert around the pyramids, and a clear view of them
+  for (const p of layout.pyramids) if (Math.abs(x - p.x) < p.base / 2 + 5 && z - p.z < p.base / 2 + 5) return 0;
+  if (Math.hypot(x - layout.obelisk.x, z - layout.obelisk.z) < 9) return 0;
   sites.forEach((site, i) => {
-    const close = i < 3; // seen from lower down, so more has to stay clear
+    const close = i < STOPS; // seen from lower down, so more has to stay clear
     const dx = Math.abs(x - site.x);
     const dz = z - site.z; // positive is towards the visitor
     if (dx < 7 && Math.abs(dz) < 6) limit = 0;
     if (dx < 9 && dz > 0 && dz < 20) limit = Math.min(limit, close ? 0.5 + dz * 0.1 : Math.max(0.6, (dz - 5) * 0.42));
     else if (close && dx < 18 && dz > -4 && dz < 28) limit = Math.min(limit, 1.7);
   });
-  for (const site of [TOWER, WORKS, PLOT]) {
-    const dx = Math.abs(x - site.x);
-    const dz = z - site.z;
-    if (dx < 9 && Math.abs(dz) < 6) return 0;
-    if (dz > 0 && dz < 72 && dx < 12 + dz * 0.6) limit = Math.min(limit, 1 + dz * 0.05);
-  }
   return limit;
 }
 
@@ -82,11 +85,11 @@ export function planCity(layout: Layout, count: number) {
   const park = (x: number, z: number, n: number, spread: number, delay: number) => {
     for (let t = 0; t < n; t++) {
       const s = 0.6 + random() * 0.6;
-      trees.push({ x: x + (random() - 0.5) * spread, y: 0.12 + s * 0.6, z: z + (random() - 0.5) * 4.8, w: s, h: s * 1.2, d: s, delay, tint: random() });
+      trees.push({ x: x + (random() - 0.5) * spread, y: 0.12 + s * 1.3, z: z + (random() - 0.5) * 4.8, w: s * 2.3, h: s * 2.6, d: s * 2.3, delay, tint: random() });
     }
   };
 
-  for (let i = -11; i <= 21; i++) {
+  for (let i = -11; i <= 11; i++) {
     for (let k = -16; k <= 9; k++) {
       const x = i * CELL;
       const z = k * CELL;
@@ -100,7 +103,7 @@ export function planCity(layout: Layout, count: number) {
         continue;
       }
       blocks.push({ x, y: 0.06, z, w: BLOCK, h: 0.12, d: BLOCK, delay: 0 });
-      const top = ceiling(sites, x, z);
+      const top = ceiling(layout, sites, x, z);
       if (top === 0) continue;
       if (top < 2 ? random() < 0.55 : random() < 0.1) {
         park(x, z, 6, 4.8, delay);

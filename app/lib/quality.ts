@@ -1,14 +1,7 @@
-export type Quality = {
-  name: "high" | "low";
-  maxDpr: number;
-  maxPixels: number;
-  mirror: number;
-  dust: number;
-  shaftSlices: number;
-};
+export type Quality = { name: "high" | "low"; maxPixels: number };
 
-const HIGH: Quality = { name: "high", maxDpr: 2, maxPixels: 2_300_000, mirror: 0.5, dust: 420, shaftSlices: 7 };
-const LOW: Quality = { name: "low", maxDpr: 1.6, maxPixels: 1_050_000, mirror: 0.42, dust: 150, shaftSlices: 4 };
+const HIGH: Quality = { name: "high", maxPixels: 3_100_000 };
+const LOW: Quality = { name: "low", maxPixels: 1_420_000 };
 
 type NavigatorHints = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
 
@@ -18,8 +11,6 @@ export function pickQuality(): Quality | null {
   const nav = navigator as NavigatorHints;
   if (nav.connection?.saveData) return null;
   if ((nav.deviceMemory ?? 8) <= 2 || (nav.hardwareConcurrency ?? 8) <= 2) return null;
-  // Real graphics cards get a sharper picture and mirror; the rest get the same
-  // scene a little softer.
   const gpu = gpuName();
   if (gpu === null) return null;
   const strong = /nvidia|geforce|rtx|radeon (rx|pro)|apple (m\d|gpu)|arc\(tm\)/i.test(gpu);

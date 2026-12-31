@@ -2,9 +2,10 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { submitLead, type LeadFormState } from "@/app/lib/leads";
-import { LEAD_LIMITS } from "@/app/lib/leadLimits";
+import { LEAD_LIMITS, type LeadField } from "@/app/lib/leadLimits";
 import { trackLead } from "@/app/lib/track";
-import { WHATSAPP_URL } from "@/app/lib/site";
+import type { Lang } from "@/app/lib/lang";
+import { whatsapp } from "@/app/lib/site";
 
 const FIELDS = [
   { name: "name", label: "Your name", type: "text", autoComplete: "name", half: true },
@@ -15,7 +16,51 @@ const FIELDS = [
   { name: "monthly_clients", label: "Roughly how many clients do you handle per month?", type: "text" },
 ] as const;
 
-export default function ContactForm({ categories }: { categories: string[] }) {
+const EN = {
+  doneTitle: "Message sent",
+  doneText: "We have your details and will contact you on the number you gave. Want an answer sooner?",
+  whatsapp: "Message us on WhatsApp",
+  choose: "Choose one",
+  send: "Send message",
+  sending: "Sending",
+};
+const AR: typeof EN = {
+  doneTitle: "رسالتك وصلت",
+  doneText: "بياناتك عندنا وهنكلمك على الرقم اللي كتبته. عايز رد أسرع؟",
+  whatsapp: "كلمنا واتساب",
+  choose: "اختار",
+  send: "ابعت",
+  sending: "بيتبعت",
+};
+const AR_FIELDS: Record<LeadField, { label: string; hint?: string; missing: string }> = {
+  name: { label: "اسمك", missing: "اكتب اسمك." },
+  phone: { label: "رقم موبايلك", missing: "اكتب رقم كامل نعرف نكلمك عليه." },
+  category: { label: "مشروعك نوعه إيه؟", missing: "اختار أقرب حاجة لمشروعك." },
+  budget: { label: "ميزانيتك تقريبًا", hint: "رقم تقريبي كفاية.", missing: "اكتب ميزانية تقريبية." },
+  timeline: { label: "عايزه في قد إيه؟", hint: "مثلًا أسبوعين أو تلاتة.", missing: "اكتب مدة تقريبية." },
+  monthly_clients: { label: "بييجيلك كام عميل في الشهر تقريبًا؟", missing: "اكتب رقم تقريبي، أو 0 لو لسه بتبدأ." },
+};
+// The names are the dashboard's own; one it adds later shows as written there.
+const AR_CATEGORIES: Record<string, string> = {
+  Brands: "براند",
+  Celebrities: "شخصية عامة",
+  Initiatives: "مبادرة",
+  "Gym & Sportswear": "جيم ورياضة",
+  Systems: "سيستم",
+  Clinics: "عيادة",
+  "School Projects": "مشروع دراسي",
+  Companies: "شركة",
+  Portfolio: "بورتفوليو",
+};
+function arabicError(state: LeadFormState) {
+  if (state.fields) return "فيه كام خانة لسه محتاجة تتملي.";
+  if (state.error?.startsWith("You've sent")) return "بعتّ كذا رسالة ورا بعض. استنى عشر دقايق أو كلمنا واتساب.";
+  return "الرسالة ماتبعتتش. جرّب تاني أو كلمنا واتساب.";
+}
+
+export default function ContactForm({ categories, lang }: { categories: string[]; lang: Lang }) {
+  const ar = lang === "ar";
+  const t = ar ? AR : EN;
   const [state, action, pending] = useActionState<LeadFormState, FormData>(submitLead, {});
   const doneRef = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -33,13 +78,13 @@ export default function ContactForm({ categories }: { categories: string[] }) {
     return (
       <div className="cut cut-lg self-start bg-paper p-7 md:p-12" role="status">
         <h3 ref={doneRef} tabIndex={-1} className="wide text-3xl outline-none md:text-5xl">
-          Message sent
+          {t.doneTitle}
         </h3>
         <p className="mt-5 max-w-[44ch] text-lg text-ink/80">
-          We have your details and will contact you on the number you gave. Want an answer sooner?
+          {t.doneText}
         </p>
-        <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary cut mt-7">
-          Message us on WhatsApp
+        <a href={whatsapp(lang)} target="_blank" rel="noopener noreferrer" className="btn btn-primary cut mt-7">
+          {t.whatsapp}
         </a>
       </div>
     );
@@ -49,8 +94,8 @@ export default function ContactForm({ categories }: { categories: string[] }) {
     <form ref={formRef} action={action} className="cut cut-lg self-start bg-paper p-5 sm:p-8 md:p-10" noValidate>
       <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
         {FIELDS.map((field) => {
-          const error = state.fields?.[field.name];
-          const hint = "hint" in field ? field.hint : undefined;
+          const error = state.fields?.[field.name] && (ar ? AR_FIELDS[field.name].missing : state.fields[field.name]);
+          const hint = ar ? AR_FIELDS[field.name].hint : "hint" in field ? field.hint : undefined;
           const props = {
             id: `lead-${field.name}`,
             name: field.name,
@@ -63,17 +108,17 @@ export default function ContactForm({ categories }: { categories: string[] }) {
           return (
             <div key={field.name} className={"half" in field ? "" : "sm:col-span-2"}>
               <label htmlFor={props.id} className="font-medium">
-                {field.label}
+                {ar ? AR_FIELDS[field.name].label : field.label}
               </label>
               {field.name === "category" ? (
                 // React resets selects after an action; the key re-applies the choice.
                 <select key={props.defaultValue} {...props}>
                   <option value="" disabled>
-                    Choose one
+                    {t.choose}
                   </option>
                   {categories.map((c) => (
                     <option key={c} value={c}>
-                      {c}
+                      {(ar && AR_CATEGORIES[c]) || c}
                     </option>
                   ))}
                 </select>
@@ -81,6 +126,7 @@ export default function ContactForm({ categories }: { categories: string[] }) {
                 <input
                   {...props}
                   type={field.type}
+                  dir={ar ? (field.name === "phone" ? "ltr" : "auto") : undefined}
                   autoComplete={"autoComplete" in field ? field.autoComplete : "off"}
                   maxLength={LEAD_LIMITS[field.name]}
                 />
@@ -96,17 +142,17 @@ export default function ContactForm({ categories }: { categories: string[] }) {
       </div>
 
       {/* Left empty by people, filled in by bots. */}
-      <div className="absolute -left-[9999px]" aria-hidden>
+      <div className="absolute h-px w-px overflow-hidden opacity-0" aria-hidden>
         <label>
           Website
           <input name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
 
-      <div aria-live="polite">{state.error && <p className="mt-6 text-alert">{state.error}</p>}</div>
+      <div aria-live="polite">{state.error && <p className="mt-6 text-alert">{ar ? arabicError(state) : state.error}</p>}</div>
 
       <button type="submit" disabled={pending} className="btn btn-primary cut mt-7 w-full disabled:opacity-60">
-        {pending ? "Sending" : "Send message"}
+        {pending ? t.sending : t.send}
       </button>
     </form>
   );

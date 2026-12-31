@@ -12,10 +12,10 @@ const nextConfig: NextConfig = {
   },
   // Addresses shared while several homepages were being compared.
   async redirects() {
-    return ["/city", "/black"].map((source) => ({ source, destination: "/", permanent: false }));
+    return ["/city", "/black", "/habd"].map((source) => ({ source, destination: source === "/habd" ? "/ar" : "/", permanent: false }));
   },
   async headers() {
-    return ["/scene/:path*", "/projects/shots/:path*", "/projects/covers/:path*"].map((source) => ({
+    return ["/scene/:path*", "/logos/:path*", "/projects/shots/:path*", "/projects/covers/:path*"].map((source) => ({
       source,
       headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }],
     }));

@@ -36,7 +36,7 @@ body {
 /* ---------- public site ---------- */
 
 .site {
-  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-latin), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
   font-variation-settings: "wdth" 100;
 }
 
@@ -54,12 +54,37 @@ body {
   letter-spacing: -0.018em;
 }
 
+/* Arabic letters join, so they are never spaced out, and need taller lines. */
+.site[lang="ar"] {
+  font-family: var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+  font-variation-settings: normal;
+  line-height: 1.65;
+}
+/* Arabic inside an English page: the Latin fallback would draw it otherwise. */
+.site[lang="en"] :lang(ar) {
+  font-family: var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+}
+.site[lang="ar"] :is(.wide, .semi-wide) {
+  font-variation-settings: normal;
+  letter-spacing: 0;
+}
+.site[lang="ar"] .wide {
+  font-weight: 700;
+  line-height: 1.28;
+}
+.site[lang="ar"] .leading-snug {
+  line-height: 1.6;
+}
+.site[lang="ar"] .leading-tight {
+  line-height: 1.35;
+}
+
 .site :focus-visible {
   outline: 2px solid var(--color-deep);
   outline-offset: 3px;
 }
 
-/* The city is made of card and paper: every framed surface has soft corners. */
+/* Every framed surface has soft corners. */
 .cut {
   border-radius: 10px;
 }
@@ -72,7 +97,7 @@ body {
   outline-offset: -5px;
 }
 
-/* The city, by day: painted card under a pale sky. */
+/* By day: painted card under a pale sky. */
 .site {
   --color-paper: #f3f9f8;
   --color-mist: #dcebeb;
@@ -109,23 +134,106 @@ body {
   border-color: rgb(140 235 235 / 0.2);
   box-shadow: 0 24px 80px -20px rgb(0 0 0 / 0.7);
 }
-/* Paints first, and stays when 3D cannot run. Only the one in use loads. */
+/* Paint first, and stay when 3D cannot run. Only the one in use loads. */
 .city-still {
-  background: #cfe6e8 url("/scene/town-day-wide.webp") center / cover;
+  background: #cfe6e8 url("/scene/city-day-wide.webp") center / cover;
 }
 [data-night] .city-still {
-  background: #061219 url("/scene/town-night-wide.webp") center / cover;
+  background: #061219 url("/scene/city-night-wide.webp") center / cover;
 }
 @media (max-aspect-ratio: 17/20) {
   .city-still {
-    background-image: url("/scene/town-day-tall.webp");
+    background-image: url("/scene/city-day-tall.webp");
   }
   [data-night] .city-still {
-    background-image: url("/scene/town-night-tall.webp");
+    background-image: url("/scene/city-night-tall.webp");
   }
 }
-[data-journey]:not([data-journey="off"]) .only-still {
+.site-still {
+  background: #cfe6e8;
+}
+[data-night] .site-still {
+  background: #061219;
+}
+[data-site="off"] .site-still {
+  background: #cfe6e8 url("/scene/building-day.webp") center / cover;
+}
+[data-night] [data-site="off"] .site-still {
+  background: #061219 url("/scene/building-night.webp") center / cover;
+}
+[lang="ar"] [data-site="off"] .site-still {
+  background-image: url("/scene/building-day-ar.webp");
+}
+[data-night] [lang="ar"] [data-site="off"] .site-still {
+  background-image: url("/scene/building-night-ar.webp");
+}
+@media (max-aspect-ratio: 17/20) {
+  .site [data-site="off"] .site-still {
+    background-position: 22% center;
+  }
+  .site[lang="ar"] [data-site="off"] .site-still {
+    background-position: 78% center;
+  }
+}
+
+/* Says how the opening works; pointless when there is nothing to walk into. */
+.tour-hint {
+  display: flex;
+}
+[data-stage="off"] .tour-hint {
   display: none;
+}
+
+/* The building site: the page holds still while the building goes up. */
+.site-steps {
+  height: 340svh;
+}
+.site-steps li {
+  opacity: 0.6;
+  transition: opacity 0.4s;
+}
+.site-steps li p {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s cubic-bezier(0.2, 1, 0.3, 1);
+}
+.site-steps li p > span {
+  overflow: hidden;
+}
+.site-steps[data-step="1"] li:nth-child(1),
+.site-steps[data-step="2"] li:nth-child(2),
+.site-steps[data-step="3"] li:nth-child(3),
+.site-steps[data-step="4"] li:nth-child(4),
+.site-steps[data-site="off"] li {
+  opacity: 1;
+}
+.site-steps[data-step="1"] li:nth-child(1) p,
+.site-steps[data-step="2"] li:nth-child(2) p,
+.site-steps[data-step="3"] li:nth-child(3) p,
+.site-steps[data-step="4"] li:nth-child(4) p,
+.site-steps[data-site="off"] li p {
+  grid-template-rows: 1fr;
+}
+.site-steps[data-site="off"] {
+  height: auto;
+}
+
+/* Client names pass by like signs along a street. */
+@keyframes signs {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.signs {
+  animation: signs 42s linear infinite;
+}
+.signs:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .signs {
+    animation: none;
+  }
 }
 
 .btn {
@@ -188,31 +296,6 @@ body {
   position: relative;
 }
 
-/* One entrance on the page: the headline rises into place. */
-@keyframes rise {
-  from {
-    transform: translateY(105%);
-  }
-}
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
-}
-.rise {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-}
-.rise > span {
-  display: block;
-  animation: rise 1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-}
-.appear {
-  animation: appear 0.9s ease-out backwards;
-}
-
 .field {
   width: 100%;
   min-height: 52px;
@@ -245,10 +328,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise > span,
-  .appear {
-    animation: none;
-  }
   .site *,
   .site *::before {
     transition-duration: 0.01ms !important;
@@ -279,18 +358,4 @@ body {
 * {
   scrollbar-width: thin;
   scrollbar-color: #a9c3c6 #eff6f6;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .scroll-hint {
-    animation: scroll-hint 2.2s cubic-bezier(0.7, 0, 0.3, 1) 4;
-  }
-}
-@keyframes scroll-hint {
-  from {
-    transform: translateY(-100%);
-  }
-  to {
-    transform: translateY(200%);
-  }
 }

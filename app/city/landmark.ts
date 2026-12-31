@@ -54,7 +54,10 @@ export function createLandmark(uniforms: CityUniforms, card: THREE.Material, sit
         [w + 1.5, 0.3, depth + 2.2, 0, 0.35, 0.3],
         [w + 0.6, top - 0.5, depth, 0, 0.5 + (top - 0.5) / 2, 0],
         [w * 0.55, top * 0.62, 2.4, -w * 0.14, top * 0.31, -depth / 2 - 1.2],
-        [w * 0.3, 0.5, 1.1, w * 0.18, top + 0.25, -0.2],
+        // a temple cornice, and a pylon at each side
+        [w + 1.5, 0.35, depth + 0.7, 0, top + 0.17, 0],
+        [0.9, top + 0.9, depth + 0.5, -w / 2 - 0.75, (top + 0.9) / 2, 0],
+        [0.9, top + 0.9, depth + 0.5, w / 2 + 0.75, (top + 0.9) / 2, 0],
       ],
       true
     ),

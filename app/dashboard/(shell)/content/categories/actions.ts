@@ -18,6 +18,8 @@ function revalidatePublic() {
   revalidatePath("/dashboard/content/portfolio");
   revalidatePath("/dashboard/leads");
   revalidatePath("/");
+  revalidatePath("/ar");
+  revalidatePath("/ar/work");
   revalidatePath("/work");
 }
 

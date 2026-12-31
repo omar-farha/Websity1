@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import InView from "@/app/components/site/InView";
+import { to, type Lang } from "@/app/lib/lang";
 import { countTypes, type WorkItem } from "@/app/lib/portfolio";
 
 const PAGE = 24;
@@ -11,16 +12,54 @@ const PAGE = 24;
 // Rows alternate wide/narrow so the grid reads like a spread, not a table.
 const SPANS = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-5", "lg:col-span-7", "lg:col-span-6", "lg:col-span-6"];
 
+const T = {
+  en: {
+    filter: "Filter by type",
+    every: "All projects",
+    search: "Search projects",
+    all: (n: number) => `Showing all ${n} projects`,
+    some: (n: number, of: number) => `${n} of ${of} projects`,
+    none: (q: string) => `Nothing matches “${q}”`,
+    empty: "No projects of this type yet",
+    hint: "{t.hint}",
+    reset: "Show all projects",
+    more: (n: number) => `Show ${n} more`,
+    site: (name: string) => `${name} website`,
+    view: "View project",
+    live: "Live website",
+    tab: "(opens in a new tab)",
+  },
+  ar: {
+    filter: "فلترة بالنوع",
+    every: "كل المشاريع",
+    search: "دوّر في المشاريع",
+    all: (n: number) => `كل المشاريع ظاهرة، عددها ${n}`,
+    some: (n: number, of: number) => `${n} من ${of} مشروع`,
+    none: (q: string) => `مفيش حاجة باسم «${q}»`,
+    empty: "لسه مفيش مشاريع من النوع ده",
+    hint: "جرّب كلمة أقصر، أو ارجع لكل المشاريع.",
+    reset: "ورّيني كل المشاريع",
+    more: (n: number) => `ورّيني ${n} كمان`,
+    site: (name: string) => `موقع ${name}`,
+    view: "شوف المشروع",
+    live: "افتح الموقع",
+    tab: "(بيفتح في صفحة جديدة)",
+  },
+};
+
 const plain = (text: string) =>
   text
     .toLowerCase()
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\u0300-\u036f\u0640\u064b-\u065f]/g, "")
+    .replace(/[ةا](?=[\s،.]|$)/g, "ه") // the same sound, spelled both ways
+    .replace(/ى/g, "ي")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 
-function Card({ item, index, eager }: { item: WorkItem; index: number; eager: boolean }) {
-  const href = `/projects/${item.slug}`;
+function Card({ lang, item, index, eager }: { lang: Lang; item: WorkItem; index: number; eager: boolean }) {
+  const t = T[lang];
+  const href = to(lang, `/projects/${item.slug}`);
   const span = SPANS[index % SPANS.length];
   const wide = span.endsWith("7");
   return (
@@ -29,14 +68,14 @@ function Card({ item, index, eager }: { item: WorkItem; index: number; eager: bo
         <div className="cut cut-lg relative h-full overflow-hidden bg-mist">
           <Image
             src={item.image}
-            alt={`${item.name} website`}
+            alt={t.site(item.name)}
             fill
             priority={eager}
             sizes={wide ? "(min-width: 1024px) 56vw, 100vw" : "(min-width: 1024px) 42vw, 100vw"}
             className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03] group-data-[on=true]:scale-[1.03]"
           />
           {wide && item.mobileImage && (
-            <span className="absolute -bottom-[8%] right-[6%] block aspect-[39/80] h-[76%] overflow-hidden rounded-lg border-2 border-[#16252b] shadow-[0_20px_50px_rgb(7_60_66/0.3)] transition-transform duration-700 ease-out group-hover:-translate-y-[6%] group-data-[on=true]:-translate-y-[10%] lg:rounded-2xl lg:border-4">
+            <span className="absolute -bottom-[8%] end-[6%] block aspect-[39/80] h-[76%] overflow-hidden rounded-lg border-2 border-[#16252b] shadow-[0_20px_50px_rgb(7_60_66/0.3)] transition-transform duration-700 ease-out group-hover:-translate-y-[6%] group-data-[on=true]:-translate-y-[10%] lg:rounded-2xl lg:border-4">
               <Image src={item.mobileImage} alt="" fill sizes="180px" className="object-cover object-top" />
             </span>
           )}
@@ -46,14 +85,14 @@ function Card({ item, index, eager }: { item: WorkItem; index: number; eager: bo
         <h2 className="semi-wide text-2xl md:text-[1.75rem]">
           {/* The title's link covers the whole card. */}
           <Link href={href} className="after:absolute after:inset-0 after:content-['']">
-            {item.name}
+            <bdi>{item.name}</bdi>
           </Link>
         </h2>
-        <p className="mt-1 text-smoke">{item.kind}</p>
-        <p className="mt-3 max-w-[56ch] leading-relaxed text-ink/75">{item.summary}</p>
+        <p className="mt-1 text-smoke" dir="auto">{item.kind}</p>
+        <p className="mt-3 max-w-[56ch] leading-relaxed text-ink/75" dir="auto">{item.summary}</p>
         <div className="mt-2 flex flex-wrap gap-x-7">
           <span className="link inline-flex min-h-11 items-center group-hover:text-deep group-data-[on=true]:text-deep" aria-hidden>
-            View project
+            {t.view}
           </span>
           {item.live && (
             <a
@@ -62,8 +101,8 @@ function Card({ item, index, eager }: { item: WorkItem; index: number; eager: bo
               rel="noopener noreferrer"
               className="link relative z-10 inline-flex min-h-11 items-center text-ink/75"
             >
-              Live website
-              <span className="sr-only"> of {item.name} (opens in a new tab)</span>
+              {t.live}
+              <span className="sr-only"> {item.name} {t.tab}</span>
             </a>
           )}
         </div>
@@ -72,7 +111,8 @@ function Card({ item, index, eager }: { item: WorkItem; index: number; eager: bo
   );
 }
 
-export default function WorkBrowser({ items }: { items: WorkItem[] }) {
+export default function WorkBrowser({ lang, items, typeNames }: { lang: Lang; items: WorkItem[]; typeNames: Record<string, string> }) {
+  const t = T[lang];
   const types = useMemo(() => countTypes(items), [items]);
   const [type, setType] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -102,10 +142,10 @@ export default function WorkBrowser({ items }: { items: WorkItem[] }) {
     const words = plain(query).split(" ").filter(Boolean);
     return items.filter((item) => {
       if (type && !item.types.includes(type)) return false;
-      const text = plain([item.name, item.kind, ...item.types, ...item.tags, item.summary, item.description].join(" "));
+      const text = plain([item.name, item.kind, item.also, ...item.types, ...item.types.map((n) => typeNames[n] ?? ""), ...item.tags, item.summary, item.description].join(" "));
       return words.every((word) => text.includes(word));
     });
-  }, [items, type, query]);
+  }, [items, type, query, typeNames]);
 
   const reset = () => {
     setType(null);
@@ -115,35 +155,35 @@ export default function WorkBrowser({ items }: { items: WorkItem[] }) {
   return (
     <>
       <div className="mt-10 grid gap-5 lg:grid-cols-[1fr_320px] lg:items-end lg:gap-12">
-        <div role="group" aria-label="Filter by type" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0">
-          {[{ name: null, count: items.length }, ...types].map((t) => {
-            const on = type === t.name;
+        <div role="group" aria-label={t.filter} className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0">
+          {[{ name: null, count: items.length }, ...types].map((kind) => {
+            const on = type === kind.name;
             return (
               <button
-                key={t.name ?? "all"}
+                key={kind.name ?? "all"}
                 type="button"
                 aria-pressed={on}
-                onClick={() => setType(t.name)}
+                onClick={() => setType(kind.name)}
                 className={`cut inline-flex min-h-12 shrink-0 items-center gap-2 px-5 font-medium transition-colors [--cut:8px] ${
                   on ? "bg-teal text-on-teal focus-visible:!outline-on-teal" : "bg-mist text-ink hover:bg-line"
                 }`}
               >
-                {t.name ?? "All projects"}
-                <span className={`tabular-nums ${on ? "text-on-teal/75" : "text-smoke"}`}>{t.count}</span>
+                {kind.name ? (typeNames[kind.name] ?? kind.name) : t.every}
+                <span className={`tabular-nums ${on ? "text-on-teal/75" : "text-smoke"}`}>{kind.count}</span>
               </button>
             );
           })}
         </div>
         <div>
           <label htmlFor="work-search" className="sr-only">
-            Search projects
+            {t.search}
           </label>
           <input
             id="work-search"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search projects"
+            placeholder={t.search}
             maxLength={80}
             className="field placeholder:text-smoke"
           />
@@ -152,31 +192,31 @@ export default function WorkBrowser({ items }: { items: WorkItem[] }) {
 
       <p className="mt-6 text-smoke" role="status">
         {found.length === items.length
-          ? `Showing all ${items.length} projects`
-          : `${found.length} of ${items.length} projects`}
+          ? t.all(items.length)
+          : t.some(found.length, items.length)}
       </p>
 
       {found.length > 0 ? (
         <ul className="mt-8 grid grid-cols-1 gap-x-6 gap-y-14 md:gap-y-20 lg:grid-cols-12">
           {found.slice(0, limit).map((item, i) => (
-            <Card key={item.slug} item={item} index={i} eager={i === 0} />
+            <Card key={item.slug} lang={lang} item={item} index={i} eager={i === 0} />
           ))}
         </ul>
       ) : (
         <div className="py-20">
           <h2 className="semi-wide text-3xl [overflow-wrap:anywhere]">
-            {query.trim() ? `Nothing matches “${query.trim()}”` : "No projects of this type yet"}
+            {query.trim() ? t.none(query.trim()) : t.empty}
           </h2>
-          <p className="mt-3 text-ink/75">Try a shorter word, or go back to everything.</p>
+          <p className="mt-3 text-ink/75">{t.hint}</p>
           <button type="button" onClick={reset} className="btn btn-primary cut mt-7">
-            Show all projects
+            {t.reset}
           </button>
         </div>
       )}
 
       {found.length > limit && (
         <button type="button" onClick={() => setLimit((n) => n + PAGE)} className="btn btn-quiet cut mt-14">
-          Show {Math.min(PAGE, found.length - limit)} more
+          {t.more(Math.min(PAGE, found.length - limit))}
         </button>
       )}
     </>

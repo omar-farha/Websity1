@@ -4,14 +4,20 @@ const DURATION = 1050;
 /** Two wheel events further apart than this belong to different gestures. */
 const QUIET = 140;
 const SWIPE = 32;
-const NAVBAR = 72;
 
 const glide = (t: number) => 1 - Math.pow(1 - t, 2.8);
 
-/** Inside the hall one gesture is one move: a wheel turn, swipe or key press
- * walks to the next doorway and stops there. From the end of the hall down,
- * the page scrolls normally. `clear` is the room the last stop leaves on top. */
-export function walkInSteps({ clear = NAVBAR } = {}) {
+type Options = {
+  /** Scroll positions of the stops, top to bottom; the last one is where the
+   * ordinary page begins. Empty means scroll freely. */
+  measure: () => number[];
+  /** Called when the page sets off for a stop, or has been left at one. */
+  onStop: (index: number) => void;
+};
+
+/** One gesture is one move: a wheel turn, swipe or key press goes to the next
+ * stop and rests there. Below the last stop the page scrolls normally. */
+export function walkInSteps({ measure: find, onStop }: Options) {
   let stops: number[] = [];
   let raf = 0;
   let lastWheel = 0;
@@ -24,20 +30,11 @@ export function walkInSteps({ clear = NAVBAR } = {}) {
   let heading = 1;
 
   const measure = () => {
-    const view = window.innerHeight;
-    const chapters = [...document.querySelectorAll<HTMLElement>("[data-chapter]")].filter(
-      (el) => Number(el.dataset.chapter) <= 4
-    );
-    // A scene taller than the window (phone on its side, large zoom) must stay
-    // freely scrollable, or part of it could not be reached.
-    const fits = chapters.every((el) => Number(el.dataset.chapter) === 4 || el.offsetHeight <= view + 2);
-    stops =
-      fits && chapters.length > 2
-        ? chapters.map((el) => {
-            const top = Math.round(el.getBoundingClientRect().top + window.scrollY);
-            return Number(el.dataset.chapter) === 4 ? top - clear : top;
-          })
-        : [];
+    stops = find();
+  };
+  const nearest = () => {
+    const y = window.scrollY;
+    return stops.reduce((best, s, i) => (Math.abs(s - y) < Math.abs(stops[best] - y) ? i : best), 0);
   };
 
   const stop = () => {
@@ -47,6 +44,7 @@ export function walkInSteps({ clear = NAVBAR } = {}) {
 
   const glideTo = (to: number) => {
     stop();
+    onStop(stops.indexOf(to));
     const from = window.scrollY;
     // Cancels any momentum the smooth scroller still holds.
     smooth.current?.scrollTo(from, { immediate: true, force: true });
@@ -135,9 +133,10 @@ export function walkInSteps({ clear = NAVBAR } = {}) {
   };
 
   // Momentum, the scrollbar or a focused link can leave the page between two
-  // doorways; finish the move in the direction it was going.
+  // stops; finish the move in the direction it was going.
   const settle = () => {
     if (raf || touch || !stops.length) return;
+    onStop(nearest());
     const y = window.scrollY;
     const next = stops.findIndex((s) => s >= y - 2);
     if (next < 1 || Math.abs(stops[next] - y) <= 2) return;
@@ -153,7 +152,10 @@ export function walkInSteps({ clear = NAVBAR } = {}) {
     const y = window.scrollY;
     if (y !== lastY) heading = Math.sign(y - lastY);
     lastY = y;
-    if (!raf) settleSoon();
+    if (raf) return;
+    // Below the stops the visitor would come back in at the last one.
+    if (stops.length && y > stops[stops.length - 1]) onStop(stops.length - 1);
+    settleSoon();
   };
 
   // A menu or button jump always wins over a move in progress.
@@ -162,6 +164,7 @@ export function walkInSteps({ clear = NAVBAR } = {}) {
   };
 
   measure();
+  if (stops.length) onStop(nearest());
   const resized = new ResizeObserver(measure);
   resized.observe(document.body);
   window.addEventListener("resize", measure);
@@ -175,7 +178,7 @@ export function walkInSteps({ clear = NAVBAR } = {}) {
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("click", onClick, { capture: true });
 
-  return () => {
+  const end = () => {
     stop();
     window.clearTimeout(idle);
     resized.disconnect();
@@ -188,5 +191,12 @@ export function walkInSteps({ clear = NAVBAR } = {}) {
     window.removeEventListener("keydown", onKey);
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("click", onClick, { capture: true });
+  };
+  return {
+    end,
+    to: (index: number) => {
+      const stop = stops[index];
+      if (stop !== undefined) glideTo(stop);
+    },
   };
 }

@@ -16,6 +16,7 @@ function str(value: FormDataEntryValue | null): string | null {
 function revalidatePublic() {
   revalidatePath("/dashboard/content/faqs");
   revalidatePath("/");
+  revalidatePath("/ar");
 }
 
 export async function saveFaq(

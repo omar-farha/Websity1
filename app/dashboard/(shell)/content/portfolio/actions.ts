@@ -56,6 +56,9 @@ function revalidatePublic() {
   revalidatePath("/dashboard/content/portfolio");
   revalidatePath("/");
   revalidatePath("/work");
+  revalidatePath("/ar");
+  revalidatePath("/ar/work");
+  revalidatePath("/ar/projects/[slug]", "page");
   // Every case study links to its neighbours, so all of them may change.
   revalidatePath("/(site)/projects/[slug]", "page");
 }
