@@ -1,5 +1,5 @@
 /** The shelves our work is sorted into on the homepage. */
-export const SECTIONS = ["Restaurants", "Brands", "Systems", "Portfolios"] as const;
+export const SECTIONS = ["Brands", "Restaurants", "Systems", "Portfolios"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 export const isSection = (value: unknown): value is Section => SECTIONS.includes(value as Section);

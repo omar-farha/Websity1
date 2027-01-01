@@ -4,14 +4,19 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Coins from "@/app/components/site/Coins";
 import Devices from "@/app/components/site/Devices";
+import Versus from "@/app/components/site/Versus";
 import { to, type Lang } from "@/app/lib/lang";
+import { lookOf } from "@/app/lib/looks";
 import type { WorkItem } from "@/app/lib/portfolio";
 import { walkInSteps } from "./steps";
 
 const T = {
   en: {
     label: "Our work, dealt like a deck of cards",
-    title: ["It’s a crowded market.", "We make you stand out."],
+    you: "You",
+    versus: "versus",
+    crowd: "the crowd",
+    title: "It’s a crowded market. We make you stand out.",
     text: "We design and build websites, online stores, booking systems and dashboards.",
     start: "Start a project",
     all: "All projects",
@@ -26,7 +31,10 @@ const T = {
   },
   ar: {
     label: "شغلنا زي ورق الكوتشينة",
-    title: ["السوق زحمة.", "إحنا هنميّزك."],
+    you: "إنت",
+    versus: "ضد",
+    crowd: "الزحمة",
+    title: "السوق زحمة. إحنا هنميّزك.",
     text: "بنصمم ونبرمج مواقع ومتاجر أونلاين وسيستمات حجز وداشبورد.",
     start: "ابدأ مشروعك",
     all: "كل المشاريع",
@@ -40,7 +48,6 @@ const T = {
     drop: "دوس هنا",
   },
 };
-const SHEETS = ["sheet-ink", "sheet-white", "sheet-teal"];
 
 /** Where card `i` lies while the page rests at `stop`. */
 function lie(i: number, stop: number, count: number) {
@@ -109,9 +116,9 @@ export default function Deck({ lang, items }: { lang: Lang; items: WorkItem[] })
     >
       <div ref={frameRef} data-tilt data-say={stop ? undefined : t.drop} className={`sheet-teal overflow-hidden ${still ? "relative min-h-svh" : "sticky top-0 h-lvh"}`}>
         <div aria-hidden className="rays" />
-        {/* each project brings its own colour */}
+        {/* each project brings its own colours */}
         {items.map((p, i) => (
-          <div key={p.slug} aria-hidden data-on={stop === i + 1} className={`sheet ${SHEETS[i % SHEETS.length]}`} style={{ transform: stop > i ? "none" : "translateY(104%) rotate(3deg)" }}>
+          <div key={p.slug} aria-hidden data-on={stop === i + 1} className="sheet" style={{ background: lookOf(p.slug).wall, color: lookOf(p.slug).name, transform: stop > i ? "none" : "translateY(104%) rotate(3deg)" }}>
             <p className="shout deck-name" style={{ "--letters": Math.max(6, p.name.length), "--word": Math.max(5, ...p.name.split(" ").map((w) => w.length)) } as React.CSSProperties}>
               <bdi>{p.name}</bdi>
             </p>
@@ -121,14 +128,11 @@ export default function Deck({ lang, items }: { lang: Lang; items: WorkItem[] })
         <div className={still ? "relative min-h-svh" : "absolute inset-x-0 top-0 h-svh"}>
           {!still && <Coins count={[7, 15]} away={stop > 0} />}
           <div className={`relative z-20 mx-auto max-w-[1500px] px-4 pt-[clamp(104px,15svh,150px)] text-center transition duration-500 ${stop ? "invisible -translate-y-[60%] opacity-0" : ""}`}>
-            <h1 className="shout md:whitespace-nowrap text-[clamp(2.05rem,min(6.2vw,12svh),6.6rem)] rtl:text-[clamp(2.7rem,min(9vw,14svh),8.4rem)]">
-              {t.title.map((line, i) => (
-                <span key={line} className={`block ${i ? "pop text-white" : ""}`}>
-                  <span data-hit className="inline-block">{line}</span>{" "}
-                </span>
-              ))}
+            <h1 className="versus-title shout">
+              <span data-hit>{t.you}</span> <Versus label={t.versus} /> <span data-hit>{t.crowd}</span>
             </h1>
-            <p className="mx-auto mt-5 max-w-[46ch] text-lg font-medium leading-snug md:text-xl">{t.text}</p>
+            <p className="wide mx-auto mt-4 text-[clamp(1.25rem,2.3vw,2.2rem)] md:mt-5">{t.title}</p>
+            <p className="mx-auto mt-2 max-w-[46ch] text-base font-medium leading-snug md:max-w-none md:text-xl">{t.text}</p>
             <div className="mt-6 flex justify-center gap-3">
               <Link href="#contact" className="btn btn-dark whitespace-nowrap max-sm:flex-1 max-sm:!px-2">
                 {t.start}
@@ -160,7 +164,7 @@ export default function Deck({ lang, items }: { lang: Lang; items: WorkItem[] })
           </div>
 
           {item && (
-            <div key={item.slug} aria-live="polite" className={`arrive absolute inset-x-0 bottom-0 z-20 px-4 pb-5 md:px-10 md:pb-7 ${SHEETS[(stop - 1) % SHEETS.length]} !bg-transparent`}>
+            <div key={item.slug} aria-live="polite" className={`arrive absolute inset-x-0 bottom-0 z-20 px-4 pb-5 md:px-10`} style={{ color: lookOf(item.slug).text }}>
               <div className="mx-auto flex max-w-[1500px] flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-10">
                 <div>
                   <h2 className="sr-only">{item.name}</h2>

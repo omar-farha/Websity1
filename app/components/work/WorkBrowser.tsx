@@ -133,7 +133,7 @@ export default function WorkBrowser({ lang, items, typeNames }: { lang: Lang; it
         <ul className="mt-8 grid gap-6 sm:grid-cols-2 md:gap-8 xl:grid-cols-3">
           {found.slice(0, limit).map((item, i) => (
             <li key={item.slug}>
-              <ProjectCard lang={lang} item={item} index={i} eager={i === 0} full sizes="(min-width: 1280px) 460px, (min-width: 640px) 46vw, 90vw" />
+              <ProjectCard lang={lang} item={item} eager={i === 0} full sizes="(min-width: 1280px) 460px, (min-width: 640px) 46vw, 90vw" />
             </li>
           ))}
         </ul>

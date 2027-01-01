@@ -3,16 +3,13 @@ import { toWorkItem, type WorkItem } from "@/app/lib/portfolio";
 import { getVisibleProjects, type Project } from "@/app/lib/projects";
 import { reviewsOf } from "@/app/lib/reviews";
 import { tourOf } from "@/app/lib/tour";
+import Ai from "./Ai";
 import Contact from "./Contact";
 import Deck from "./Deck";
 import GoingUp from "./GoingUp";
-import NotTemplates from "./NotTemplates";
 import Rebrands, { type Rebrand } from "./Rebrands";
-import { Reviews, Services, Signs } from "./Sections";
+import { Reviews, Signs } from "./Sections";
 import Shelves from "./Shelves";
-
-/** Brands that look nothing like each other, for the template to be rubbed off. */
-const FACES = ["toma-restaurant-restaurant-website", "skincare-e-commerce-website", "fashion-store-e-commerce-website", "online-coaching-coaching-platform", "dried-fruits-e-commerce-website"];
 
 /** Projects with a "before" picture in the dashboard. Until there is one the
  * live site shows no such section; while developing, a marked sample stands in. */
@@ -33,17 +30,14 @@ export default async function Home({ lang }: { lang: Lang }) {
   // the ones the opening already showed come last
   const shelved = [...items.filter((item) => !deck.includes(item)), ...deck];
   const rebrands = rebrandsOf(projects, items);
-  const faces = FACES.flatMap((slug) => items.filter((item) => item.slug === slug));
-  const shown = (faces.length ? faces : items.slice(0, 5)).map(({ slug, name, image }) => ({ slug, name, image }));
 
   return (
     <>
       <Deck lang={lang} items={deck} />
       <Signs lang={lang} />
       {items.length > 0 && <Shelves lang={lang} items={shelved} />}
+      <Ai lang={lang} />
       {rebrands.items.length > 0 && <Rebrands lang={lang} {...rebrands} />}
-      {shown.length > 0 && <NotTemplates lang={lang} faces={shown} />}
-      <Services lang={lang} />
       <GoingUp lang={lang} />
       <Reviews lang={lang} {...reviewsOf(projects, lang)} />
       <Contact lang={lang} />

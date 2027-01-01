@@ -33,6 +33,20 @@ export type WorkItem = {
   live: string | null;
 };
 
+// Some titles in the dashboard say what the site is, not whose it is. A title
+// edited there no longer matches, and is shown as written.
+const BRANDS: Record<string, string> = {
+  "Toma Restaurant": "Toma",
+  "Fashion Store": "ASHE",
+  Skincare: "Tuana",
+  "Luxury Perfume": "Blossom",
+  "Online Coaching": "FORGE",
+  Gym: "FitPhysique",
+  "Dried Fruits": "Could Crunch",
+  "Massage Booking": "Captain Sultan",
+  "Perfumes & Accessories": "Whiff Wear",
+};
+
 function typesOf(project: Project): string[] {
   const { kind } = splitTitle(project.title);
   const byTag = TYPES.filter((t) => project.tags.includes(t.name)).map((t) => t.name);
@@ -54,7 +68,7 @@ export function toWorkItem(project: Project, lang: Lang = "en"): WorkItem {
   const types = typesOf(project);
   const arabic = PROJECTS_AR[project.slug];
   const here = {
-    name,
+    name: BRANDS[name] ?? name,
     kind: kind ?? types[0],
     summary: study?.summary || project.tagline || firstSentence(project.description),
     description: project.description,
@@ -68,7 +82,7 @@ export function toWorkItem(project: Project, lang: Lang = "en"): WorkItem {
     tags: project.tags,
     summary,
     description,
-    also: lang === "ar" ? `${name} ${here.kind}` : `${arabic?.name ?? ""} ${arabic?.kind ?? ""}`,
+    also: lang === "ar" ? `${name} ${here.kind}` : `${name} ${arabic?.name ?? ""} ${arabic?.kind ?? ""}`,
     image: project.image_url,
     mobileImage: project.phone_url,
     section: project.section,

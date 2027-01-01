@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ROLES_AR } from "@/app/lib/arabic";
+import { lookOf } from "@/app/lib/looks";
 import { to, type Lang } from "@/app/lib/lang";
 import type { CaseStudy, Shot } from "@/app/lib/caseStudies";
 import type { WorkItem } from "@/app/lib/portfolio";
@@ -58,7 +59,7 @@ function Neighbour({ lang, item, label, end = false }: { lang: Lang; item: WorkI
   return (
     <InView className="group">
       <Link href={to(lang, `/projects/${item.slug}`)} className={`flex flex-col gap-5 ${end ? "sm:items-end sm:text-end" : ""}`}>
-        <span className="slab block w-full bg-teal px-[12%] py-[6%]">
+        <span className="slab block w-full px-[12%] py-[6%]" style={{ background: lookOf(item.slug).wall }}>
           <Devices laptop={item.image} phone={item.mobileImage} sizes="(min-width: 640px) 36vw, 76vw" />
         </span>
         <span>
@@ -119,7 +120,7 @@ export default function CaseStudyView({
       </header>
 
       <div className="mt-10 px-5 md:mt-14 md:px-10">
-        <div className="slab mx-auto max-w-[1520px] bg-teal px-[5%] py-[6%]">
+        <div className="slab mx-auto max-w-[1520px] px-[5%] py-[6%]" style={{ background: lookOf(item.slug).wall }}>
           <span className="sr-only">{t.cover(item.name)}</span>
           <Devices laptop={item.image} phone={item.mobileImage} eager sizes="(min-width: 1100px) 1000px, 88vw" className="mx-auto max-w-[1080px]" />
         </div>

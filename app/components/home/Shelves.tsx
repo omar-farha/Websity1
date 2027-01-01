@@ -11,36 +11,58 @@ const T = {
   en: {
     title: "More we’ve made",
     all: (n: number) => `All ${n} projects`,
-    every: "All",
-    filter: "Choose a kind of project",
-    names: { Restaurants: "Restaurants", Brands: "Brands", Systems: "Systems", Portfolios: "Portfolios" },
+    shelves: {
+      Brands: { name: "Brands", what: "Online stores with products, a cart, checkout and cash on delivery.", yours: "Your brand here" },
+      Restaurants: { name: "Restaurants", what: "A menu with prices, the nearest branch, and ordering on every screen.", yours: "Your restaurant here" },
+      Systems: { name: "Systems", what: "Booking, accounts and dashboards you run yourself, without calling a developer.", yours: "Your system here" },
+      Portfolios: { name: "Portfolios", what: "Your work and your story, on a page people remember.", yours: "Your portfolio here" },
+    },
     before: "Previous projects",
     after: "Next projects",
-    next: "Yours could be next",
     start: "Start a project",
   },
   ar: {
     title: "وكمان عملنا دول",
     all: (n: number) => `كل المشاريع (${n})`,
-    every: "الكل",
-    filter: "اختار نوع المشاريع",
-    names: { Restaurants: "مطاعم", Brands: "براندات", Systems: "سيستمز", Portfolios: "بورتفوليوز" },
+    shelves: {
+      Brands: { name: "براندات", what: "متجر أونلاين بمنتجات وسلة وطلب ودفع عند الاستلام.", yours: "البراند بتاعك هنا" },
+      Restaurants: { name: "مطاعم", what: "منيو بالأسعار، وأقرب فرع، والطلب من أي شاشة.", yours: "مطعمك هنا" },
+      Systems: { name: "سيستمز", what: "حجز وحسابات وداشبورد تديرها بنفسك، من غير ما تكلم مبرمج.", yours: "السيستم بتاعك هنا" },
+      Portfolios: { name: "بورتفوليوز", what: "شغلك وحكايتك، في صفحة الناس تفتكرها.", yours: "البورتفوليو بتاعك هنا" },
+    },
     before: "المشاريع اللي قبلها",
     after: "المشاريع اللي بعدها",
-    next: "مكانك هنا",
     start: "ابدأ مشروعك",
   },
 };
 
-/** All our projects, four at a time, sorted onto shelves and flipped through sideways. */
+/** All our projects, one kind under the other. */
 export default function Shelves({ lang, items }: { lang: Lang; items: WorkItem[] }) {
   const t = T[lang];
+  return (
+    <section id="featured" data-anchor aria-labelledby="work-title" className="overflow-hidden bg-paper py-16 md:py-24">
+      <div className="mx-auto max-w-[1580px] px-4 md:px-10">
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+          <h2 id="work-title" className="shout text-[clamp(2.3rem,6vw,6rem)]">{t.title}</h2>
+          <Link href={to(lang, "/work")} className="btn btn-dark">{t.all(items.length)}</Link>
+        </div>
+        {SECTIONS.map((name) => {
+          const shown = items.filter((item) => item.section === name);
+          return shown.length > 0 && <Shelf key={name} lang={lang} name={name} items={shown} />;
+        })}
+      </div>
+    </section>
+  );
+}
+
+/** One kind of project, four at a time; a longer shelf flips sideways. */
+function Shelf({ lang, name, items }: { lang: Lang; name: Section; items: WorkItem[] }) {
+  const t = T[lang];
+  const shelf = t.shelves[name];
   const rail = useRef<HTMLUListElement>(null);
-  const [shelf, setShelf] = useState<Section | null>(null);
   const [reach, setReach] = useState(1); // screens of cards whose pictures may load
   const [ends, setEnds] = useState({ start: true, end: false });
-  const shown = shelf ? items.filter((item) => item.section === shelf) : items;
-  const few = shown.length < 4;
+  const few = items.length < 4;
 
   useEffect(() => {
     const el = rail.current;
@@ -50,7 +72,6 @@ export default function Shelves({ lang, items }: { lang: Lang; items: WorkItem[]
       setEnds({ start: at < 8, end: at > el.scrollWidth - el.clientWidth - 8 });
       if (at > 8) setReach((was) => Math.max(was, Math.ceil(at / el.clientWidth) + 1));
     };
-    el.scrollLeft = 0;
     look();
     el.addEventListener("scroll", look, { passive: true });
     window.addEventListener("resize", look);
@@ -58,7 +79,7 @@ export default function Shelves({ lang, items }: { lang: Lang; items: WorkItem[]
       el.removeEventListener("scroll", look);
       window.removeEventListener("resize", look);
     };
-  }, [shelf]);
+  }, []);
 
   const flip = (by: number) => {
     const el = rail.current!;
@@ -67,54 +88,34 @@ export default function Shelves({ lang, items }: { lang: Lang; items: WorkItem[]
   };
 
   return (
-    <section id="featured" data-anchor aria-labelledby="work-title" className="overflow-hidden bg-paper py-16 md:py-24">
-      <div className="mx-auto max-w-[1580px] px-4 md:px-10">
-        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
-          <h2 id="work-title" className="shout text-[clamp(2.3rem,6vw,6rem)]">{t.title}</h2>
-          <Link href={to(lang, "/work")} className="btn btn-dark">{t.all(items.length)}</Link>
+    <div data-shelf={name} className="mt-12 md:mt-16">
+      <div className="flex items-end justify-between gap-6">
+        <div>
+          <h3 className="wide text-[clamp(1.7rem,3.2vw,3.1rem)] leading-tight">{shelf.name}</h3>
+          <p className="mt-1 max-w-[60ch] font-medium leading-snug md:text-xl">{shelf.what}</p>
         </div>
-        <div className="mt-8 flex items-center justify-between gap-6 md:mt-10">
-          <div role="group" aria-label={t.filter} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
-            {[null, ...SECTIONS.filter((name) => items.some((item) => item.section === name))].map((name) => (
-              <button
-                key={name ?? "all"}
-                type="button"
-                aria-pressed={shelf === name}
-                onClick={() => setShelf(name)}
-                className={`inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full border-2 border-[var(--edge)] px-5 font-bold transition-colors ${
-                  shelf === name ? "bg-teal text-on-teal" : "bg-card text-ink hover:bg-mist"
-                }`}
-              >
-                {name ? t.names[name] : t.every}
-                <span className="tabular-nums opacity-70">{name ? items.filter((item) => item.section === name).length : items.length}</span>
-              </button>
-            ))}
-          </div>
-          <div className={`hidden shrink-0 gap-2 md:flex ${ends.start && ends.end ? "md:invisible" : ""}`}>
-            <Flip label={t.before} back off={ends.start} onClick={() => flip(-1)} />
-            <Flip label={t.after} off={ends.end} onClick={() => flip(1)} />
-          </div>
+        <div className={`flex shrink-0 gap-2 ${ends.start && ends.end ? "hidden" : ""}`}>
+          <Flip label={`${t.before}: ${shelf.name}`} back off={ends.start} onClick={() => flip(-1)} />
+          <Flip label={`${t.after}: ${shelf.name}`} off={ends.end} onClick={() => flip(1)} />
         </div>
-        <ul ref={rail} key={shelf ?? "all"} data-few={few} className="shelf no-scrollbar -mx-4 mt-4 px-4 pb-4 pt-4 md:-mx-10 md:px-10">
-          {shown.map((item, i) => (
-            <li key={item.slug} className="snap-start">
-              {/* four to a screen, and one screen ahead */}
-              <ProjectCard lang={lang} item={item} index={items.indexOf(item)} bare={i >= (reach + 1) * 4} sizes="(min-width: 1024px) 300px, 44vw" />
-            </li>
-          ))}
-          <li className="snap-start">
-            <Link href="#contact" className="flex h-full min-h-44 flex-col items-center justify-center gap-4 rounded-[clamp(16px,1.8vw,28px)] border-[3px] border-dashed border-teal p-4 text-center transition-colors hover:bg-teal hover:text-on-teal">
-              <span className="shout text-[clamp(1.5rem,2.3vw,2.4rem)]">{t.next}</span>
+      </div>
+      <ul ref={rail} data-few={few} className="shelf no-scrollbar -mx-4 mt-2 px-4 pb-4 pt-4 md:-mx-10 md:px-10">
+        {items.map((item, i) => (
+          <li key={item.slug} className="snap-start">
+            {/* four to a screen, and the next one */}
+            <ProjectCard lang={lang} item={item} bare={i > reach * 4} sizes="(min-width: 1024px) 300px, 44vw" />
+          </li>
+        ))}
+        {few && (
+          <li className="shelf-yours snap-start" data-after={items.length % 2} style={{ "--left": 4 - items.length } as React.CSSProperties}>
+            <Link href="#contact" className="flex h-full min-h-36 flex-col items-center justify-center gap-3 rounded-[clamp(16px,1.8vw,28px)] border-[3px] border-dashed border-teal p-4 text-center transition-colors hover:bg-teal hover:text-on-teal">
+              <span className="shout text-[clamp(1.4rem,3.4vw,3.6rem)]">{shelf.yours}</span>
               <span className="link font-semibold">{t.start}</span>
             </Link>
           </li>
-        </ul>
-        <div className={`mt-3 flex justify-center gap-3 md:hidden ${ends.start && ends.end ? "hidden" : ""}`}>
-          <Flip label={t.before} back off={ends.start} onClick={() => flip(-1)} />
-          <Flip label={t.after} off={ends.end} onClick={() => flip(1)} />
-        </div>
-      </div>
-    </section>
+        )}
+      </ul>
+    </div>
   );
 }
 
