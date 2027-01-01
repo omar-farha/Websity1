@@ -29,8 +29,9 @@ export default function LoginPage() {
           width: "100%",
           maxWidth: 360,
           p: 4,
-          border: "1px solid",
-          borderColor: "divider",
+          border: "2px solid #07191e",
+          borderRadius: "22px",
+          boxShadow: "6px 6px 0 #0fc6c5",
         }}
       >
         <Typography variant="h6" fontWeight={700} gutterBottom>

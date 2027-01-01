@@ -12,7 +12,6 @@ import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import Toolbar from "@mui/material/Toolbar";
-import Typography from "@mui/material/Typography";
 import {
   LayoutDashboard,
   Users,
@@ -27,29 +26,31 @@ import {
   Settings,
   Menu as MenuIcon,
 } from "lucide-react";
+import Logo from "@/app/components/site/Logo";
+import { INK } from "@/app/dashboard/theme";
 import { signOut } from "@/app/dashboard/actions";
 
-export const DASHBOARD_DRAWER_WIDTH = 240;
+export const DASHBOARD_DRAWER_WIDTH = 256;
 
 const NAV = [
   {
-    title: "الموقع",
+    title: "Website",
     items: [
-      { label: "محتوى الموقع", href: "/dashboard/content", icon: Globe },
-      { label: "رسايل الموقع", href: "/dashboard/leads", icon: Inbox },
-      { label: "الإعدادات والباسورد", href: "/dashboard/settings", icon: Settings },
+      { label: "Website content", href: "/dashboard/content", icon: Globe },
+      { label: "Messages", href: "/dashboard/leads", icon: Inbox },
+      { label: "Settings", href: "/dashboard/settings", icon: Settings },
     ],
   },
   {
-    title: "شغل الشركة",
+    title: "Business",
     items: [
-      { label: "نظرة عامة", href: "/dashboard", icon: LayoutDashboard },
-      { label: "العملاء", href: "/dashboard/clients", icon: Users },
-      { label: "شغل العملاء", href: "/dashboard/projects", icon: FolderKanban },
-      { label: "المهام", href: "/dashboard/tasks", icon: CheckSquare },
-      { label: "الحسابات", href: "/dashboard/finance", icon: Wallet },
-      { label: "المتابعات", href: "/dashboard/follow-ups", icon: BellRing },
-      { label: "بحث", href: "/dashboard/search", icon: Search },
+      { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
+      { label: "Clients", href: "/dashboard/clients", icon: Users },
+      { label: "Client projects", href: "/dashboard/projects", icon: FolderKanban },
+      { label: "Tasks", href: "/dashboard/tasks", icon: CheckSquare },
+      { label: "Finance", href: "/dashboard/finance", icon: Wallet },
+      { label: "Follow-ups", href: "/dashboard/follow-ups", icon: BellRing },
+      { label: "Search", href: "/dashboard/search", icon: Search },
     ],
   },
 ];
@@ -59,10 +60,10 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <>
-      <Box component="nav" dir="rtl" lang="ar" aria-label="القائمة" sx={{ px: 1, flex: 1, overflowY: "auto" }}>
+      <Box component="nav" aria-label="Dashboard" sx={{ px: 1, flex: 1, overflowY: "auto" }}>
         {NAV.map((group) => (
           <List key={group.title} disablePadding sx={{ mb: 2 }}>
-            <Box component="li" sx={{ listStyle: "none", px: 2, pb: 0.5, fontSize: 13, color: "text.secondary" }}>{group.title}</Box>
+            <Box component="li" sx={{ listStyle: "none", px: 2, pb: 0.5, fontSize: 14, color: "text.secondary" }}>{group.title}</Box>
             {group.items.map(({ label, href, icon: Icon }) => (
               <ListItemButton
                 key={href}
@@ -84,11 +85,11 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 
       <Box sx={{ p: 1 }}>
         <form action={signOut}>
-          <ListItemButton type="submit" component="button" dir="rtl" sx={{ borderRadius: 2, width: "100%", textAlign: "start" }}>
+          <ListItemButton type="submit" component="button" sx={{ borderRadius: 2, width: "100%", textAlign: "start" }}>
             <ListItemIcon sx={{ minWidth: 36 }}>
               <LogOut size={18} />
             </ListItemIcon>
-            <ListItemText primary="تسجيل الخروج" />
+            <ListItemText primary="Log out" />
           </ListItemButton>
         </form>
       </Box>
@@ -104,13 +105,12 @@ export default function DashboardSidebar() {
       {/* Mobile top bar — replaces the permanent sidebar below the md breakpoint */}
       <AppBar
         position="sticky"
-        color="transparent"
+        color="inherit"
         elevation={0}
         sx={{
           display: { xs: "block", md: "none" },
-          borderBottom: "1px solid",
-          borderColor: "divider",
-          backdropFilter: "blur(12px)",
+          borderBottom: `2px solid ${INK}`,
+          bgcolor: "background.default",
         }}
       >
         <Toolbar sx={{ gap: 1 }}>
@@ -121,12 +121,7 @@ export default function DashboardSidebar() {
           >
             <MenuIcon size={22} />
           </IconButton>
-          <Typography variant="subtitle1" fontWeight={700} sx={{ color: "primary.main" }}>
-            Websity
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Dashboard
-          </Typography>
+          <Logo />
         </Toolbar>
       </AppBar>
 
@@ -140,22 +135,18 @@ export default function DashboardSidebar() {
           position: "relative",
           zIndex: 1,
           [`& .MuiDrawer-paper`]: {
-            width: DASHBOARD_DRAWER_WIDTH - 16,
+            width: DASHBOARD_DRAWER_WIDTH - 20,
             boxSizing: "border-box",
             margin: "16px 0 16px 16px",
             height: "calc(100% - 32px)",
             borderRadius: "18px",
-            border: "1px solid rgba(255, 255, 255, 0.09)",
+            border: `2px solid ${INK}`,
+            boxShadow: `4px 4px 0 ${INK}`,
           },
         }}
       >
         <Toolbar>
-          <Typography variant="subtitle1" fontWeight={700} sx={{ color: "primary.main" }}>
-            Websity
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ ml: 1 }}>
-            Dashboard
-          </Typography>
+          <Logo />
         </Toolbar>
         <NavList />
       </Drawer>
@@ -175,12 +166,7 @@ export default function DashboardSidebar() {
         }}
       >
         <Toolbar>
-          <Typography variant="subtitle1" fontWeight={700} sx={{ color: "primary.main" }}>
-            Websity
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ ml: 1 }}>
-            Dashboard
-          </Typography>
+          <Logo />
         </Toolbar>
         <NavList onNavigate={() => setMobileOpen(false)} />
       </Drawer>

@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "4.5mb",
     },
   },
+  // The browser that photographs clients' websites is a file the build can't
+  // see being used, so it is named here.
+  outputFileTracingIncludes: { "/dashboard/capture": ["./node_modules/@sparticuz/chromium/bin/**"] },
   // Addresses shared while several homepages were being compared.
   async redirects() {
     return ["/city", "/black", "/habd"].map((source) => ({ source, destination: source === "/habd" ? "/ar" : "/", permanent: false }));

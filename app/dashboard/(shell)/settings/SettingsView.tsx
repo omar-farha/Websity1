@@ -6,8 +6,8 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
+import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { Field } from "../content/Fields";
 import { changePassword, savePixels, type SettingsState } from "./actions";
 
 function Section({
@@ -42,7 +42,7 @@ function Section({
         {state?.error && <Alert severity="error">{state.error}</Alert>}
         {state?.success && <Alert severity="success">{state.success}</Alert>}
         <Button type="submit" variant="contained" disabled={pending} sx={{ alignSelf: "flex-start" }}>
-          {pending ? "بيتحفظ…" : submit}
+          {pending ? "Saving…" : submit}
         </Button>
       </CardContent>
     </Card>
@@ -62,58 +62,60 @@ export default function SettingsView({
   const [password, passwordAction, savingPassword] = useActionState(changePassword, undefined);
 
   return (
-    <Box dir="rtl" lang="ar" sx={{ maxWidth: 720, mx: "auto" }}>
+    <Box sx={{ maxWidth: 720, mx: "auto" }}>
       <Typography variant="h5" fontWeight={700} sx={{ mb: 3 }}>
-        الإعدادات
+        Settings
       </Typography>
 
       {needsMigration && (
         <Alert severity="warning" sx={{ mb: 2 }}>
-          فيه خطوة ناقصة: شغّل <bdi>supabase/migrations/018_site_settings.sql</bdi> في Supabase. من غيرها مفيش حاجة هنا
-          هتتحفظ.
+          One setup step left: run supabase/migrations/018_site_settings.sql in the Supabase SQL editor. Until then
+          nothing here can be saved.
         </Alert>
       )}
 
       <Box sx={{ display: "grid", gap: 2 }}>
         <Section
-          title="بيكسل ميتا وتيك توك"
-          description="لحد 5 أرقام لكل واحد، كل رقم في سطر. سيبها فاضية لو مش عايز تتبع."
+          title="Tracking pixels"
+          description="Up to 5 IDs each, one per line. Leave empty for no tracking."
           action={pixelAction}
           state={pixels}
           pending={savingPixels}
-          submit="احفظ البيكسل"
+          submit="Save pixels"
         >
-          <Field
+          <TextField
             key={`m${meta.join()}`}
             name="meta"
             label="Meta Pixel IDs"
             defaultValue={meta.join("\n")}
-            hint="أرقام بس"
-            dir="ltr"
-            lines={3}
+            helperText="Digits only"
+            multiline
+            minRows={2}
+            fullWidth
           />
-          <Field
+          <TextField
             key={`t${tiktok.join()}`}
             name="tiktok"
             label="TikTok Pixel IDs"
             defaultValue={tiktok.join("\n")}
-            hint="حروف وأرقام، زي C4ABC123DEF456"
-            dir="ltr"
-            lines={3}
+            helperText="Letters and digits, for example C4ABC123DEF456"
+            multiline
+            minRows={2}
+            fullWidth
           />
         </Section>
 
         <Section
-          title="غيّر الباسورد"
-          description="الباسورد اللي بتدخل بيه على الداشبورد دي."
+          title="Change password"
+          description="This is the password for signing in to this dashboard."
           action={passwordAction}
           state={password}
           pending={savingPassword}
-          submit="غيّر الباسورد"
+          submit="Change password"
         >
-          <Field name="current_password" type="password" label="الباسورد الحالي" autoComplete="current-password" required dir="ltr" />
-          <Field name="new_password" type="password" label="الباسورد الجديد" hint="8 حروف على الأقل" autoComplete="new-password" required dir="ltr" />
-          <Field name="confirm_password" type="password" label="الباسورد الجديد تاني" autoComplete="new-password" required dir="ltr" />
+          <TextField name="current_password" type="password" label="Current password" autoComplete="current-password" required size="small" />
+          <TextField name="new_password" type="password" label="New password" helperText="At least 8 characters" autoComplete="new-password" required size="small" />
+          <TextField name="confirm_password" type="password" label="New password again" autoComplete="new-password" required size="small" />
         </Section>
       </Box>
     </Box>

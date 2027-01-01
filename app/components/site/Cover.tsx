@@ -1,4 +1,4 @@
-type Props = { src: string; sizes: string; eager?: boolean; className?: string };
+type Props = { src: string; sizes: string; alt?: string; eager?: boolean; className?: string };
 
 /** Our own pictures and dashboard uploads also come in a small copy. */
 const smallOf = (src: string) =>
@@ -9,7 +9,7 @@ const smallOf = (src: string) =>
       : null;
 
 /** A project's picture, as tall as a laptop's screen. */
-export default function Cover({ src, sizes, eager = false, className }: Props) {
+export default function Cover({ src, sizes, alt = "", eager = false, className }: Props) {
   const small = smallOf(src);
   return (
     // Already small WebP files: nothing for the image optimizer to add.
@@ -18,7 +18,7 @@ export default function Cover({ src, sizes, eager = false, className }: Props) {
       src={src}
       srcSet={small ? `${small} 600w, ${src} 1600w` : undefined}
       sizes={small ? sizes : undefined}
-      alt=""
+      alt={alt}
       width={1600}
       height={1000}
       fetchPriority={eager ? "high" : undefined}

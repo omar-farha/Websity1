@@ -2,7 +2,7 @@ import { createAdminClient } from "@/app/lib/supabase/admin";
 import { requireAdmin } from "@/app/lib/requireAdmin";
 import { logoFor } from "@/app/lib/clients";
 import { PROJECTS_AR } from "@/app/lib/arabic";
-import { brandOf, toWorkItem } from "@/app/lib/portfolio";
+import { brandOf, shotsOf, toWorkItem } from "@/app/lib/portfolio";
 import { hasRealTestimonial, splitTitle } from "@/app/lib/projectDisplay";
 import { mapRow, type ProjectRow } from "@/app/lib/projects";
 import { tourOf } from "@/app/lib/tour";
@@ -28,6 +28,7 @@ function toSiteProject(row: Row): SiteProject {
     before: p.before_url,
     logo: p.logo_url || logoFor(p.slug),
     uploaded: { phone: Boolean(row.mobile_image_url), logo: Boolean(p.logo_url) },
+    gallery: shotsOf(p).map((shot) => shot.src),
     live: row.live_url ?? "",
     en: { name: brandOf(p.title), kind: splitTitle(p.title).kind ?? "", summary: en.summary, description: p.description },
     ar: { name: ar.name, kind: ar.kind, summary: p.ar.summary || known?.summary || "", description: p.ar.description || known?.description || "" },

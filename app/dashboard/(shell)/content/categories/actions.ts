@@ -30,7 +30,7 @@ export async function saveCategory(
   await requireAdmin();
   const name = str(formData.get("name"));
   if (!name) {
-    return { error: "اكتب الاسم." };
+    return { error: "Name is required." };
   }
 
   const id = str(formData.get("id"));
@@ -40,7 +40,7 @@ export async function saveCategory(
   if (id) {
     const { error } = await supabase.from("categories").update({ name }).eq("id", id);
     if (error) {
-      return { error: error.message.includes("duplicate") ? "الاختيار ده موجود." : error.message };
+      return { error: error.message.includes("duplicate") ? "That category already exists." : error.message };
     }
 
     // Renaming keeps existing projects/leads pointed at the right category
@@ -63,7 +63,7 @@ export async function saveCategory(
       .from("categories")
       .insert({ name, sort_order: await nextSortOrder("categories") });
     if (error) {
-      return { error: error.message.includes("duplicate") ? "الاختيار ده موجود." : error.message };
+      return { error: error.message.includes("duplicate") ? "That category already exists." : error.message };
     }
   }
 

@@ -12,6 +12,8 @@ export type SiteProject = {
   logo: string | null;
   /** Uploaded here, so it can also be removed here. */
   uploaded: { phone: boolean; logo: boolean };
+  /** Pictures on the project's own page. */
+  gallery: string[];
   live: string;
   en: { name: string; kind: string; summary: string; description: string };
   ar: { name: string; kind: string; summary: string; description: string };

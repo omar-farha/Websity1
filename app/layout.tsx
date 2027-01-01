@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo } from "next/font/google";
 import { SITE_URL } from "./lib/site";
 import "./globals.css";
 
 // Used by the dashboard only, whose dialogs render straight into <body>. Not
 // preloaded, so public pages never download them.
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"], preload: false });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], preload: false });
+const archivo = Archivo({ variable: "--font-dashboard", subsets: ["latin"], axes: ["wdth"], preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -24,9 +23,8 @@ export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    // The visitor's day or night choice is put on <html> before React starts.
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>{children}</body>
+    <html lang="en">
+      <body className={`${archivo.variable} antialiased`}>{children}</body>
     </html>
   );
 }

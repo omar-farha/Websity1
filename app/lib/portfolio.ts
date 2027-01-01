@@ -98,12 +98,19 @@ export function toWorkItem(project: Project, lang: Lang = "en"): WorkItem {
   };
 }
 
+/** Saved in place of a gallery when every picture was taken out on purpose. */
+export const NO_SHOTS = "none";
+
 /** Everything there is to show beyond the laptop and the phone. */
 export function shotsOf(project: Project, lang: Lang = "en"): Shot[] {
   const { name } = toWorkItem(project, lang);
-  const uploaded = project.gallery.map((src): Shot => ({ src, kind: "desktop", alt: lang === "ar" ? `موقع ${name}` : `${name} website` }));
-  const known = CASE_STUDIES[project.slug]?.shots?.filter((s) => s.kind === "desktop") ?? [];
-  return [...(lang === "ar" ? known.map((s) => ({ ...s, alt: `موقع ${name}` })) : known), ...uploaded];
+  const known = CASE_STUDIES[project.slug]?.shots ?? [];
+  const alt = lang === "ar" ? `موقع ${name}` : `${name} website`;
+  // chosen in the dashboard; until then, the ones that ship with the site
+  const shots = project.gallery.length
+    ? project.gallery.filter((src) => src !== NO_SHOTS).map((src): Shot => known.find((s) => s.src === src) ?? { src, kind: /-tall(-|\.)/.test(src) ? "mobile" : "desktop", alt })
+    : known.filter((s) => s.kind === "desktop");
+  return lang === "ar" ? shots.map((s) => ({ ...s, alt })) : shots;
 }
 
 /** Types actually present in the portfolio, most common first. */

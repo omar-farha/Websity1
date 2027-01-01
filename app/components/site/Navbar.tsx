@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { swap, to, type Lang } from "@/app/lib/lang";
-import DayNight from "./DayNight";
 import Logo from "./Logo";
 
 const ITEMS = [
@@ -115,7 +114,6 @@ export default function Navbar({ lang }: { lang: Lang }) {
           <span className="max-[430px]:hidden">{lang === "ar" ? "English" : "عربي"}</span>
           <span className="min-[431px]:hidden" aria-label={lang === "ar" ? "English" : "عربي"}>{lang === "ar" ? "EN" : "ع"}</span>
         </Link>
-        <DayNight label={lang === "ar" ? "الوضع الليلي" : "Night mode"} />
 
         <button
           type="button"

@@ -32,7 +32,7 @@ function formatMoney(value: number) {
   return new Intl.NumberFormat(undefined, { style: "currency", currency: "EGP" }).format(value);
 }
 
-const GROUP_COLORS = ["#0fd8d7", "#f3b653", "#0f9fa5", "#e57373", "#9575cd", "#81c784", "#64b5f6", "#a1887f"];
+const GROUP_COLORS = ["#0fc6c5", "#f3b653", "#0f9fa5", "#e57373", "#9575cd", "#81c784", "#64b5f6", "#a1887f"];
 
 export default function ExpensesView({
   expenses,
@@ -246,7 +246,7 @@ export default function ExpensesView({
           </Typography>
           <BarChart
             height={200}
-            series={[{ data: trend.map((t) => t.amount), label: "Expenses", color: "#9f7aea" }]}
+            series={[{ data: trend.map((t) => t.amount), label: "Expenses", color: "#07191e" }]}
             xAxis={[{ data: trend.map((t) => t.month), scaleType: "band" }]}
           />
         </Paper>

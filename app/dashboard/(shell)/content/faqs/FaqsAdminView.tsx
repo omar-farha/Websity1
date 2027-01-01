@@ -23,7 +23,6 @@ import type { Faq } from "./types";
 
 /** The Arabic the site shows for a question: typed here, or what ships with it. */
 const arabicOf = (f: Faq) => ({ question: f.question_ar || FAQS_AR[f.question]?.question || "", answer: f.answer_ar || FAQS_AR[f.question]?.answer || "" });
-const shownIn = (f: Faq) => ({ question: arabicOf(f).question || f.question, answer: arabicOf(f).answer || f.answer });
 
 export default function FaqsAdminView({
   faqs,
@@ -43,19 +42,19 @@ export default function FaqsAdminView({
   const items = sorted.map((f) => ({ id: f.id, sort_order: f.sort_order }));
 
   return (
-    <Box dir="rtl" lang="ar" sx={{ maxWidth: 1100, mx: "auto" }}>
-      <Button component={Link} href="/dashboard/content" sx={{ mb: 1, minHeight: 44 }}>ارجع للموقع</Button>
+    <Box sx={{ maxWidth: 1100, mx: "auto" }}>
+      <Button component={Link} href="/dashboard/content" sx={{ mb: 1, minHeight: 44 }}>Back to website</Button>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
         <Box>
           <Typography variant="h5" fontWeight={700}>
-            الأسئلة
+            Questions
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            بتظهر آخر الصفحة الرئيسية، بنفس الترتيب.
+            Shown near the end of the homepage, in this order
           </Typography>
         </Box>
         <Button variant="contained" startIcon={<Plus size={16} />} onClick={() => setAddOpen(true)}>
-          ضيف سؤال
+          Add question
         </Button>
       </Box>
 
@@ -68,34 +67,34 @@ export default function FaqsAdminView({
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Stack direction="row" spacing={1} alignItems="center">
                   <Typography fontWeight={600} noWrap>
-                    <bdi>{shownIn(f).question}</bdi>
+                    {f.question}
                   </Typography>
-                  {!f.is_visible && <Chip label="مخفي" size="small" variant="outlined" />}
+                  {!f.is_visible && <Chip label="Hidden" size="small" variant="outlined" />}
                 </Stack>
                 <Typography variant="body2" color="text.secondary" noWrap>
-                  <bdi>{shownIn(f).answer}</bdi>
+                  {f.answer}
                 </Typography>
               </Box>
               <Stack direction="row" spacing={0.5}>
-                <IconButton size="small" aria-label="طلّع لفوق" disabled={isPending || index === 0} onClick={() => startTransition(() => reorderFaq(items, f.id, "up"))}>
+                <IconButton size="small" aria-label="Move up" disabled={isPending || index === 0} onClick={() => startTransition(() => reorderFaq(items, f.id, "up"))}>
                   <ArrowUp size={15} />
                 </IconButton>
-                <IconButton size="small" aria-label="نزّل لتحت" disabled={isPending || index === sorted.length - 1} onClick={() => startTransition(() => reorderFaq(items, f.id, "down"))}>
+                <IconButton size="small" aria-label="Move down" disabled={isPending || index === sorted.length - 1} onClick={() => startTransition(() => reorderFaq(items, f.id, "down"))}>
                   <ArrowDown size={15} />
                 </IconButton>
-                <IconButton size="small" aria-label={f.is_visible ? "اخفي" : "اظهر"} disabled={isPending} onClick={() => startTransition(() => toggleFaqVisible(f.id, !f.is_visible))}>
+                <IconButton size="small" aria-label={f.is_visible ? "Hide" : "Show"} disabled={isPending} onClick={() => startTransition(() => toggleFaqVisible(f.id, !f.is_visible))}>
                   {f.is_visible ? <Eye size={15} /> : <EyeOff size={15} />}
                 </IconButton>
-                <IconButton size="small" aria-label="عدّل" onClick={() => setEditing(f)}>
+                <IconButton size="small" aria-label="Edit" onClick={() => setEditing(f)}>
                   <Pencil size={15} />
                 </IconButton>
                 <IconButton
                   size="small"
-                  aria-label="احذف"
+                  aria-label="Delete"
                   color="error"
                   disabled={isPending}
                   onClick={() => {
-                    if (confirm("تحذف السؤال ده نهائي؟")) startTransition(() => deleteFaq(f.id));
+                    if (confirm("Delete this question for good?")) startTransition(() => deleteFaq(f.id));
                   }}
                 >
                   <Trash2 size={15} />
@@ -106,7 +105,7 @@ export default function FaqsAdminView({
         ))}
         {faqs.length === 0 && (
           <Box sx={{ border: "1px dashed", borderColor: "divider", borderRadius: "10px", py: 8, textAlign: "center" }}>
-            <Typography color="text.secondary">مفيش أسئلة لسه.</Typography>
+            <Typography color="text.secondary">No questions yet.</Typography>
           </Box>
         )}
       </Stack>
@@ -133,17 +132,17 @@ function FaqFormDialog({ faq, ready, onClose }: { faq?: Faq; ready: boolean; onC
   }
 
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="sm" slotProps={{ paper: { sx: { bgcolor: "#0b0f12" } } }}>
-      <form action={handleSubmit} dir="rtl">
+    <Dialog open onClose={onClose} fullWidth maxWidth="sm">
+      <form action={handleSubmit}>
         {faq && <input type="hidden" name="id" value={faq.id} />}
-        <DialogTitle>{faq ? "تعديل سؤال" : "سؤال جديد"}</DialogTitle>
+        <DialogTitle>{faq ? "Edit question" : "Add question"}</DialogTitle>
         <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
-          {ready && <Field name="question_ar" label="السؤال بالعربي" defaultValue={faq && arabicOf(faq).question} />}
-          {ready && <Field name="answer_ar" label="الإجابة بالعربي" lines={4} defaultValue={faq && arabicOf(faq).answer} />}
-          <Field name="question" label="السؤال بالإنجليزي" dir="ltr" defaultValue={faq?.question} required />
-          <Field name="answer" label="الإجابة بالإنجليزي" dir="ltr" lines={4} defaultValue={faq?.answer} required />
+          <Field name="question" label="Question in English" defaultValue={faq?.question} required />
+          <Field name="answer" label="Answer in English" lines={4} defaultValue={faq?.answer} required />
+          {ready && <Field name="question_ar" label="Question in Arabic" dir="rtl" defaultValue={faq && arabicOf(faq).question} />}
+          {ready && <Field name="answer_ar" label="Answer in Arabic" dir="rtl" lines={4} defaultValue={faq && arabicOf(faq).answer} />}
           <label style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44 }}>
-            <input type="checkbox" name="is_visible" defaultChecked={faq?.is_visible ?? true} /> ظاهر على الموقع
+            <input type="checkbox" name="is_visible" defaultChecked={faq?.is_visible ?? true} /> Shown on the website
           </label>
           {error && (
             <Typography variant="body2" color="error">
@@ -152,9 +151,9 @@ function FaqFormDialog({ faq, ready, onClose }: { faq?: Faq; ready: boolean; onC
           )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={onClose}>إلغاء</Button>
+          <Button onClick={onClose}>Cancel</Button>
           <Button type="submit" variant="contained" disabled={isPending}>
-            {isPending ? "بيتحفظ…" : "احفظ"}
+            {isPending ? "Saving…" : "Save"}
           </Button>
         </DialogActions>
       </form>

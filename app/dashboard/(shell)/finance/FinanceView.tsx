@@ -251,8 +251,8 @@ export default function FinanceView({
         <BarChart
           height={240}
           series={[
-            { data: chartData.map((d) => d.income), label: "Income", color: "#0fd8d7" },
-            { data: chartData.map((d) => d.expense), label: "Expenses", color: "#9f7aea" },
+            { data: chartData.map((d) => d.income), label: "Income", color: "#0fc6c5" },
+            { data: chartData.map((d) => d.expense), label: "Expenses", color: "#07191e" },
           ]}
           xAxis={[{ data: chartData.map((d) => d.month), scaleType: "band" }]}
         />

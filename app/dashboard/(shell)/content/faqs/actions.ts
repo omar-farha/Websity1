@@ -28,7 +28,7 @@ export async function saveFaq(
   const question = str(formData.get("question"));
   const answer = str(formData.get("answer"));
   if (!question || !answer) {
-    return { error: "اكتب السؤال والإجابة." };
+    return { error: "Write the question and its answer in English." };
   }
 
   const id = str(formData.get("id"));

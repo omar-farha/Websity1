@@ -114,29 +114,13 @@ body {
   outline-offset: -5px;
 }
 
-/* By day: painted card under a pale sky. */
+/* Painted card under a pale sky. */
 .site {
   --color-paper: #f3f9f8;
   --color-mist: #dcebeb;
   --color-smoke: #485c62;
   --color-line: #bed3d4;
   --color-deep: #04696b;
-}
-/* And by night, when the visitor turns the lights on. */
-[data-night] .site {
-  --color-paper: #08141a;
-  --color-mist: #0c1c23;
-  --color-ink: #f0f7f7;
-  --color-smoke: #93a7ac;
-  --color-line: #1e343c;
-  --color-deep: #45f5ed;
-  --color-alert: #ff9d8c;
-  --frame: linear-gradient(160deg, #1b2a30, #0a1216 55%);
-  color-scheme: dark;
-}
-[data-night] {
-  background: #08141a;
-  scrollbar-color: #1f4148 #08141a;
 }
 
 /* ---------- the flat look: full colours, ink outlines, hard shadows ---------- */
@@ -145,11 +129,6 @@ body {
   --edge: #07191e;
   --drop: #07191e;
   --color-card: #ffffff;
-}
-[data-night] .site {
-  --edge: #f0f7f7;
-  --drop: #0fc6c5;
-  --color-card: #0c1c23;
 }
 .sheet-teal {
   background: #0fc6c5;
@@ -786,15 +765,10 @@ body {
   color: #ffffff;
   box-shadow: 4px 4px 0 #ffffff, 4px 4px 0 2px #07191e;
 }
-[data-night] .bg-paper .btn:is(.btn-dark, .btn-quiet) {
-  background: #f0f7f7;
-  color: #07191e;
-  box-shadow: 4px 4px 0 #0fc6c5;
-}
 .btn:is(.btn-dark, .btn-quiet):is(:hover, :active) {
   box-shadow: 1px 1px 0 #ffffff, 1px 1px 0 2px #07191e;
 }
-:is(.sheet-ink, [data-night] .bg-paper) .btn-primary {
+.sheet-ink .btn-primary {
   box-shadow: 4px 4px 0 #ffffff;
 }
 .link {
