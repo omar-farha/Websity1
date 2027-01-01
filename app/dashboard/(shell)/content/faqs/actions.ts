@@ -15,6 +15,7 @@ function str(value: FormDataEntryValue | null): string | null {
 
 function revalidatePublic() {
   revalidatePath("/dashboard/content/faqs");
+  revalidatePath("/dashboard/content");
   revalidatePath("/");
   revalidatePath("/ar");
 }
@@ -27,7 +28,7 @@ export async function saveFaq(
   const question = str(formData.get("question"));
   const answer = str(formData.get("answer"));
   if (!question || !answer) {
-    return { error: "Question and answer are both required." };
+    return { error: "اكتب السؤال والإجابة." };
   }
 
   const id = str(formData.get("id"));
@@ -37,6 +38,8 @@ export async function saveFaq(
     question,
     answer,
     is_visible: formData.get("is_visible") === "on",
+    // the form only has these once migration 020 is in
+    ...(formData.has("question_ar") ? { question_ar: str(formData.get("question_ar")), answer_ar: str(formData.get("answer_ar")) } : {}),
   };
 
   const { error } = id

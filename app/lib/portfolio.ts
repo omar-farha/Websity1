@@ -47,6 +47,8 @@ const BRANDS: Record<string, string> = {
   "Perfumes & Accessories": "Whiff Wear",
 };
 
+export const brandOf = (title: string) => BRANDS[splitTitle(title).name] ?? splitTitle(title).name;
+
 function typesOf(project: Project): string[] {
   const { kind } = splitTitle(project.title);
   const byTag = TYPES.filter((t) => project.tags.includes(t.name)).map((t) => t.name);
@@ -70,10 +72,16 @@ export function toWorkItem(project: Project, lang: Lang = "en"): WorkItem {
   const here = {
     name: BRANDS[name] ?? name,
     kind: kind ?? types[0],
-    summary: study?.summary || project.tagline || firstSentence(project.description),
+    summary: project.summary || study?.summary || project.tagline || firstSentence(project.description),
     description: project.description,
   };
-  const { name: shown, kind: shownKind, summary, description } = lang === "ar" ? (arabic ?? { ...here, kind: TYPES_AR[types[0]] ?? here.kind }) : here;
+  const inArabic = {
+    name: project.ar.name || arabic?.name || here.name,
+    kind: project.ar.kind || arabic?.kind || TYPES_AR[types[0]] || here.kind,
+    summary: project.ar.summary || arabic?.summary || here.summary,
+    description: project.ar.description || arabic?.description || here.description,
+  };
+  const { name: shown, kind: shownKind, summary, description } = lang === "ar" ? inArabic : here;
   return {
     slug: project.slug,
     name: shown,
@@ -82,7 +90,7 @@ export function toWorkItem(project: Project, lang: Lang = "en"): WorkItem {
     tags: project.tags,
     summary,
     description,
-    also: lang === "ar" ? `${name} ${here.kind}` : `${name} ${arabic?.name ?? ""} ${arabic?.kind ?? ""}`,
+    also: lang === "ar" ? `${name} ${here.name} ${here.kind}` : `${name} ${inArabic.name} ${inArabic.kind}`,
     image: project.image_url,
     mobileImage: project.phone_url,
     section: project.section,

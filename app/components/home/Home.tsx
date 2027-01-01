@@ -1,3 +1,4 @@
+import { logosOf } from "@/app/lib/clients";
 import type { Lang } from "@/app/lib/lang";
 import { toWorkItem, type WorkItem } from "@/app/lib/portfolio";
 import { getVisibleProjects, type Project } from "@/app/lib/projects";
@@ -27,15 +28,13 @@ export default async function Home({ lang }: { lang: Lang }) {
   const projects = await getVisibleProjects();
   const items = projects.map((p) => toWorkItem(p, lang));
   const deck = tourOf(items, projects.filter((p) => p.featured).map((p) => p.slug));
-  // the ones the opening already showed come last
-  const shelved = [...items.filter((item) => !deck.includes(item)), ...deck];
   const rebrands = rebrandsOf(projects, items);
 
   return (
     <>
       <Deck lang={lang} items={deck} />
-      <Signs lang={lang} />
-      {items.length > 0 && <Shelves lang={lang} items={shelved} />}
+      <Signs lang={lang} logos={logosOf(projects, items.map((item) => item.name))} />
+      {items.length > 0 && <Shelves lang={lang} items={items} />}
       <Ai lang={lang} />
       {rebrands.items.length > 0 && <Rebrands lang={lang} {...rebrands} />}
       <GoingUp lang={lang} />

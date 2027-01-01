@@ -9,5 +9,5 @@ export default async function FaqsAdminPage() {
     .select("*")
     .order("sort_order", { ascending: true });
 
-  return <FaqsAdminView faqs={(data as Faq[]) ?? []} loadError={error?.message} />;
+  return <FaqsAdminView ready={!data?.length || "question_ar" in data[0]} faqs={(data as Faq[]) ?? []} loadError={error?.message} />;
 }

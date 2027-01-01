@@ -26,7 +26,7 @@ const theme = createTheme({
   },
   typography: {
     fontFamily:
-      'var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif',
+      'var(--font-geist-sans), "Segoe UI", Tahoma, ui-sans-serif, system-ui, -apple-system, sans-serif',
   },
   components: {
     MuiCssBaseline: {
@@ -74,6 +74,7 @@ const theme = createTheme({
         root: {
           textTransform: "none",
           fontWeight: 600,
+          "[dir=rtl] & .MuiButton-startIcon": { margin: 0, marginInlineEnd: 8 },
         },
         containedPrimary: {
           boxShadow: "0 0 24px rgba(15, 216, 215, 0.25)",

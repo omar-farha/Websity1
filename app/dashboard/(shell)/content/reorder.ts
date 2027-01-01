@@ -1,10 +1,9 @@
 import { createAdminClient } from "@/app/lib/supabase/admin";
 
-// Shared by every content type's reordering (Portfolio/Services/FAQs/
-// Approach) — swaps sort_order with the adjacent item. Simple up/down
+// Shared by every content type's reordering (Portfolio/Services/FAQs) — swaps sort_order with the adjacent item. Simple up/down
 // buttons instead of drag-and-drop, since there's no DnD library in this
 // project and a handful of rows per content type doesn't need one.
-type SortableTable = "projects" | "services" | "faqs" | "approach_steps" | "categories";
+type SortableTable = "projects" | "services" | "faqs" | "categories";
 
 export async function swapSortOrder(
   table: SortableTable,

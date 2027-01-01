@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import WebSocket from "ws";
 
-// Anon-key client for public site content (projects, faqs, approach_steps)
+// Anon-key client for public site content (projects, faqs, categories)
 // and public writes governed by RLS (e.g. the contact form's lead inserts —
 // see app/lib/leads.ts). Not used for auth — the dashboard has its own
 // password-based login (see app/lib/dashboardAuth.ts) and its own

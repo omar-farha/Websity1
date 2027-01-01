@@ -11,7 +11,7 @@ import { createAdminClient } from "@/app/lib/supabase/admin";
 export type SettingsState = { error?: string; success?: string } | undefined;
 
 const NEEDS_MIGRATION =
-  "The settings tables don't exist yet. Run supabase/migrations/018_site_settings.sql in the Supabase SQL editor, then try again.";
+  "فيه خطوة ناقصة: شغّل supabase/migrations/018_site_settings.sql في Supabase وجرّب تاني.";
 
 async function signedIn() {
   return isValidSessionCookie((await cookies()).get(DASHBOARD_SESSION_COOKIE)?.value);
@@ -23,18 +23,18 @@ function ids(formData: FormData, name: string) {
 }
 
 export async function savePixels(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
-  if (!(await signedIn())) return { error: "Your session has expired. Sign in again." };
+  if (!(await signedIn())) return { error: "لازم تسجّل دخول من جديد." };
 
   const meta = ids(formData, "meta");
   const tiktok = ids(formData, "tiktok");
   if (meta.length > MAX_PIXELS || tiktok.length > MAX_PIXELS) {
-    return { error: `Use at most ${MAX_PIXELS} IDs per platform.` };
+    return { error: `أقصى عدد ${MAX_PIXELS} أرقام لكل منصة.` };
   }
   const badMeta = meta.find((id) => !META_ID.test(id));
-  if (badMeta) return { error: `"${badMeta.slice(0, 40)}" isn't a Meta Pixel ID. They contain digits only.` };
+  if (badMeta) return { error: `«${badMeta.slice(0, 40)}» مش رقم بيكسل ميتا. لازم يبقى أرقام بس.` };
   const badTiktok = tiktok.find((id) => !TIKTOK_ID.test(id));
   if (badTiktok) {
-    return { error: `"${badTiktok.slice(0, 40)}" isn't a TikTok Pixel ID. They look like C4ABC123DEF456.` };
+    return { error: `«${badTiktok.slice(0, 40)}» مش رقم بيكسل تيك توك. شكله بيبقى زي C4ABC123DEF456.` };
   }
 
   const { error } = await createAdminClient()
@@ -43,13 +43,13 @@ export async function savePixels(_prev: SettingsState, formData: FormData): Prom
   if (error) return { error: isMissingTable(error) ? NEEDS_MIGRATION : error.message };
 
   revalidatePath("/", "layout");
-  return { success: "Tracking pixels saved. They're live on the site now." };
+  return { success: "اتحفظ وشغال على الموقع دلوقتي." };
 }
 
 export async function changePassword(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
-  if (!(await signedIn())) return { error: "Your session has expired. Sign in again." };
+  if (!(await signedIn())) return { error: "لازم تسجّل دخول من جديد." };
   if (!(await allowRequest("change-password", 5, 15 * 60_000))) {
-    return { error: "Too many attempts. Wait 15 minutes and try again." };
+    return { error: "جرّبت كتير. استنى 15 دقيقة وجرّب تاني." };
   }
 
   const text = (name: string) => {
@@ -57,21 +57,21 @@ export async function changePassword(_prev: SettingsState, formData: FormData): 
     return typeof value === "string" ? value : "";
   };
   const next = text("new_password");
-  if (next.length < 8) return { error: "The new password needs at least 8 characters." };
-  if (next.length > 200) return { error: "The new password is too long." };
-  if (next !== text("confirm_password")) return { error: "The two new passwords don't match." };
+  if (next.length < 8) return { error: "الباسورد الجديد لازم 8 حروف على الأقل." };
+  if (next.length > 200) return { error: "الباسورد الجديد طويل أوي." };
+  if (next !== text("confirm_password")) return { error: "الباسورد الجديد مش زي بعضه في الخانتين." };
 
   try {
     if (!(await checkDashboardPassword(text("current_password")))) {
-      return { error: "The current password is incorrect." };
+      return { error: "الباسورد الحالي غلط." };
     }
   } catch {
-    return { error: "The database couldn't be reached. Try again in a moment." };
+    return { error: "ماعرفناش نوصل لقاعدة البيانات. جرّب كمان شوية." };
   }
 
   const { error } = await createAdminClient()
     .from("dashboard_credentials")
     .upsert({ id: 1, password_hash: await hashPassword(next), updated_at: new Date().toISOString() });
   if (error) return { error: isMissingTable(error) ? NEEDS_MIGRATION : error.message };
-  return { success: "Password changed. Use the new one next time you sign in." };
+  return { success: "الباسورد اتغيّر. ادخل بالجديد المرة الجاية." };
 }

@@ -3,9 +3,10 @@
 import sharp from "sharp";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/app/lib/supabase/admin";
-import { nextSortOrder, swapSortOrder } from "../reorder";
+import { nextSortOrder } from "../reorder";
 import { requireAdmin } from "@/app/lib/requireAdmin";
-import { isSection } from "@/app/lib/sections";
+import { isSection, sectionOf } from "@/app/lib/sections";
+import { OPENING } from "@/app/lib/tour";
 
 export type PortfolioFormState = { error?: string } | undefined;
 
@@ -42,7 +43,7 @@ const MAX_UPLOAD = 4 * 1024 * 1024;
 // copy no larger than any screen needs, plus a small one for phones and cards.
 async function storePicture(value: FormDataEntryValue | null, width: number): Promise<{ url?: string; error?: string }> {
   if (!(value instanceof File) || value.size === 0) return {};
-  if (value.size > MAX_UPLOAD) return { error: "That picture is too big. Keep each one under 4 MB." };
+  if (value.size > MAX_UPLOAD) return { error: "الصورة كبيرة أوي. خلّي كل واحدة أقل من 4 ميجا." };
   const sizes: { end: string; body: Buffer }[] = [];
   try {
     const image = sharp(Buffer.from(await value.arrayBuffer()), { limitInputPixels: 80_000_000 }).rotate();
@@ -52,22 +53,46 @@ async function storePicture(value: FormDataEntryValue | null, width: number): Pr
       sizes.push({ end, body: await image.clone().resize({ width: w, height: w * 3, fit: "inside", withoutEnlargement: true }).webp({ quality }).toBuffer() });
     }
   } catch {
-    return { error: "That file isn't a picture we can use. Upload a JPG, PNG, WebP or AVIF." };
+    return { error: "الملف ده مش صورة ينفع نستخدمها. ارفع JPG أو PNG أو WebP أو AVIF." };
   }
   const bucket = createAdminClient().storage.from("project-images");
   const name = `v2-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   for (const { end, body } of sizes) {
     const { error } = await bucket.upload(`${name}${end}.webp`, body, { contentType: "image/webp", cacheControl: "31536000" });
-    if (error) return { error: `The picture couldn't be saved: ${error.message}` };
+    if (error) return { error: `الصورة ماتحفظتش: ${error.message}` };
   }
   return { url: bucket.getPublicUrl(`${name}.webp`).data.publicUrl };
 }
 
-/** Answers from the database when migration 019 hasn't been run. */
+/** A client's logo in the middle of a square of its own background, so the
+ * circle around it never cuts a corner. */
+async function storeLogo(value: FormDataEntryValue | null): Promise<{ url?: string; error?: string }> {
+  if (!(value instanceof File) || value.size === 0) return {};
+  if (value.size > MAX_UPLOAD) return { error: "اللوجو كبير أوي. خليه أقل من 4 ميجا." };
+  let body: Buffer;
+  try {
+    const source = sharp(Buffer.from(await value.arrayBuffer()), { limitInputPixels: 80_000_000 });
+    const { format } = await source.metadata();
+    if (!format || !["jpeg", "png", "webp", "heif"].includes(format)) throw new Error("not a picture");
+    const upright = await source.rotate().resize({ width: 800, height: 800, fit: "inside", withoutEnlargement: true }).ensureAlpha().png().toBuffer();
+    const [r, g, b, alpha] = await sharp(upright).extract({ left: 0, top: 0, width: 1, height: 1 }).raw().toBuffer();
+    const background = alpha < 128 ? { r: 255, g: 255, b: 255 } : { r, g, b };
+    const logo = await sharp(upright).flatten({ background }).resize({ width: 226, height: 226, fit: "inside" }).toBuffer();
+    body = await sharp({ create: { width: 320, height: 320, channels: 3, background } }).composite([{ input: logo }]).webp({ quality: 88 }).toBuffer();
+  } catch {
+    return { error: "ملف اللوجو مش صورة ينفع نستخدمها. ارفع JPG أو PNG أو WebP أو AVIF." };
+  }
+  const bucket = createAdminClient().storage.from("project-images");
+  const name = `logo-${Date.now()}-${Math.random().toString(36).slice(2)}.webp`;
+  const { error } = await bucket.upload(name, body, { contentType: "image/webp", cacheControl: "31536000" });
+  return error ? { error: `اللوجو ماتحفظش: ${error.message}` } : { url: bucket.getPublicUrl(name).data.publicUrl };
+}
+
+/** Answers from the database when migration 020, or 019 before it, hasn't been run. */
 const isMissingColumn = (error: { code?: string } | null) => error?.code === "PGRST204" || error?.code === "42703";
 
 function revalidatePublic() {
-  revalidatePath("/dashboard/content/portfolio");
+  revalidatePath("/dashboard/content");
   revalidatePath("/");
   revalidatePath("/work");
   revalidatePath("/ar");
@@ -77,114 +102,137 @@ function revalidatePublic() {
   revalidatePath("/(site)/projects/[slug]", "page");
 }
 
+/** "toma.com" is a link too. Anything that isn't a web address is refused. */
+function link(value: FormDataEntryValue | null): string | null | undefined {
+  const text = str(value);
+  if (!text) return null;
+  try {
+    const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`);
+    return /^https?:$/.test(url.protocol) && url.hostname.includes(".") ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function savePortfolioProject(
   _prevState: PortfolioFormState,
   formData: FormData
 ): Promise<PortfolioFormState> {
   await requireAdmin();
-  const title = str(formData.get("title"));
-  if (!title) {
-    return { error: "Title is required." };
-  }
+  const text = (name: string, most = 4000) => str(formData.get(name))?.slice(0, most) ?? null;
+  const name = text("name", 120);
+  if (!name) return { error: "اكتب اسم المشروع." };
+  const kind = text("kind", 120);
+  const liveUrl = link(formData.get("live_url"));
+  if (liveUrl === undefined) return { error: "رابط الموقع مش مظبوط. لازم يبقى زي https://example.com" };
 
   const id = str(formData.get("id"));
   const supabase = createAdminClient();
+  const { data: was } = id ? await supabase.from("projects").select("image_url").eq("id", id).maybeSingle() : { data: null };
+  if (id && !was) return { error: "المشروع ده مابقاش موجود. اعمل تحديث للصفحة." };
 
-  const [laptop, phone, before] = await Promise.all([
+  const [laptop, phone, before, logo] = await Promise.all([
     storePicture(formData.get("image"), 1600),
     storePicture(formData.get("mobile_image"), 640),
     storePicture(formData.get("before_image"), 1600),
+    storeLogo(formData.get("logo")),
   ]);
-  const failed = laptop.error ?? phone.error ?? before.error;
+  const failed = laptop.error ?? phone.error ?? before.error ?? logo.error;
   if (failed) return { error: failed };
+  const imageUrl = laptop.url ?? was?.image_url;
+  if (!imageUrl) return { error: "ارفع صورة شاشة اللاب." };
 
-  const imageUrl = laptop.url ?? str(formData.get("existing_image_url"));
-  if (!imageUrl) {
-    return { error: "Add a laptop picture." };
-  }
   const section = str(formData.get("section"));
-  const pictures = {
-    ...(phone.url ? { mobile_image_url: phone.url } : formData.get("remove_mobile_image") ? { mobile_image_url: null } : {}),
-    ...(before.url ? { before_image_url: before.url } : formData.get("remove_before_image") ? { before_image_url: null } : {}),
-    section: isSection(section) ? section : null,
-  };
-
-  const slug = str(formData.get("slug")) || slugify(title);
-
-  const payload = {
-    slug,
-    title,
-    role: str(formData.get("role")) ?? "Design & Development",
+  const summary = text("summary", 300);
+  const payload: Record<string, unknown> = {
+    title: kind ? `${name} — ${kind}` : name,
+    role: text("role", 120) ?? "Design & Development",
     year: num(formData.get("year")) ?? new Date().getFullYear(),
-    tagline: str(formData.get("tagline")) ?? "",
-    description: str(formData.get("description")) ?? "",
-    tags: list(formData.get("tags")),
+    description: text("description") ?? "",
+    tags: formData.getAll("tag").flatMap((tag) => str(tag) ?? []),
     stack: list(formData.get("stack")),
     image_url: imageUrl,
-    live_url: str(formData.get("live_url")),
-    testimonial_name: str(formData.get("testimonial_name")) ?? "Client name",
-    testimonial_role: str(formData.get("testimonial_role")) ?? "Role, Company",
-    testimonial_rating: num(formData.get("testimonial_rating")) ?? 5,
-    testimonial_quote:
-      str(formData.get("testimonial_quote")) ?? "Add your client's testimonial here.",
+    live_url: liveUrl,
+    testimonial_name: text("testimonial_name", 120) ?? "",
+    testimonial_role: text("testimonial_role", 120) ?? "",
+    testimonial_quote: text("testimonial_quote", 800) ?? "",
     is_visible: formData.get("is_visible") === "on",
-    featured: formData.get("featured") === "on",
+    section: isSection(section) ? section : null,
+    ...(phone.url ? { mobile_image_url: phone.url } : formData.get("remove_mobile_image") ? { mobile_image_url: null } : {}),
+    ...(before.url ? { before_image_url: before.url } : formData.get("remove_before_image") ? { before_image_url: null } : {}),
+    ...(logo.url ? { logo_url: logo.url } : formData.get("remove_logo") ? { logo_url: null } : {}),
+    tagline: summary ?? "",
   };
-
-  const order = id ? null : await nextSortOrder("projects");
-  const write = (values: object) =>
-    id ? supabase.from("projects").update(values).eq("id", id) : supabase.from("projects").insert({ ...values, sort_order: order });
-
-  let { error } = await write({ ...payload, ...pictures });
-  if (isMissingColumn(error)) {
-    if (phone.url || before.url || pictures.section) {
-      return { error: "Phone pictures, before pictures and sections need one step first: run supabase/migrations/019_project_pictures.sql in Supabase." };
-    }
-    ({ error } = await write(payload));
+  // the form only has these once migration 020 is in
+  if (formData.has("name_ar")) {
+    payload.summary = summary;
+    for (const field of ["name_ar", "kind_ar", "summary_ar", "description_ar"]) payload[field] = text(field);
   }
 
-  if (error) {
-    return { error: error.message };
-  }
+  const { error } = id
+    ? await supabase.from("projects").update(payload).eq("id", id)
+    : await supabase.from("projects").insert({
+        ...payload,
+        // an Arabic name has no letters a link can use
+        slug: slugify(String(payload.title)) || `project-${Date.now().toString(36)}`,
+        testimonial_rating: 5,
+        sort_order: await nextSortOrder("projects"),
+      });
+
+  if (isMissingColumn(error)) return { error: "قاعدة البيانات ناقصها خطوة. اعمل تحديث للصفحة وامشي على الخطوات اللي فوق." };
+  if (error?.code === "23505") return { error: "فيه مشروع بنفس الاسم والنوع. غيّر واحد فيهم." };
+  if (error) return { error: `ماتحفظش: ${error.message}` };
 
   revalidatePublic();
 }
 
+/** Undefined when the change is saved, so the page can say which it was. */
+const outcome = (error: { message: string } | null): PortfolioFormState => {
+  if (error) return { error: `ماتحفظش: ${error.message}` };
+  revalidatePublic();
+};
+
 export async function deletePortfolioProject(id: string) {
   await requireAdmin();
-  const supabase = createAdminClient();
-  await supabase.from("projects").delete().eq("id", id);
-  revalidatePublic();
+  const { error } = await createAdminClient().from("projects").delete().eq("id", id);
+  return outcome(error);
 }
 
 export async function togglePortfolioVisible(id: string, visible: boolean) {
   await requireAdmin();
-  const supabase = createAdminClient();
-  await supabase.from("projects").update({ is_visible: visible }).eq("id", id);
-  revalidatePublic();
+  const { error } = await createAdminClient().from("projects").update({ is_visible: visible }).eq("id", id);
+  return outcome(error);
 }
 
-export async function reorderPortfolio(
-  items: { id: string; sort_order: number }[],
-  id: string,
-  direction: "up" | "down"
-) {
-  await requireAdmin();
-  const changed = await swapSortOrder("projects", items, id, direction);
-  if (changed) revalidatePublic();
-}
-
-/** Starred projects are the ones the homepage opens with. */
-export async function toggleFeatured(id: string, featured: boolean) {
-  await requireAdmin();
-  await createAdminClient().from("projects").update({ featured }).eq("id", id);
-  revalidatePublic();
-}
-
-export async function moveToTop(id: string) {
+/** Changes places with the neighbour on the same shelf. */
+export async function moveInSection(id: string, direction: "up" | "down") {
   await requireAdmin();
   const supabase = createAdminClient();
-  const { data } = await supabase.from("projects").select("sort_order").order("sort_order", { ascending: true }).limit(1);
-  await supabase.from("projects").update({ sort_order: (data?.[0]?.sort_order ?? 0) - 1 }).eq("id", id);
-  revalidatePublic();
+  const { data, error } = await supabase.from("projects").select("*").order("sort_order", { ascending: true });
+  if (error) return outcome(error);
+  const moved = data.find((p) => p.id === id);
+  if (!moved) return { error: "المشروع ده مابقاش موجود. اعمل تحديث للصفحة." };
+  const shelf = data.filter((p) => sectionOf(p) === sectionOf(moved));
+  const other = shelf[shelf.indexOf(moved) + (direction === "up" ? -1 : 1)];
+  if (!other) return;
+  const first = await supabase.from("projects").update({ sort_order: other.sort_order }).eq("id", moved.id);
+  const second = await supabase.from("projects").update({ sort_order: moved.sort_order }).eq("id", other.id);
+  return outcome(first.error ?? second.error);
+}
+
+/** The projects the homepage opens with, in this order. They trade their own
+ * places in the list among themselves, so nothing else moves. */
+export async function setOpening(ids: string[]) {
+  await requireAdmin();
+  const supabase = createAdminClient();
+  const { data, error } = await supabase.from("projects").select("id,sort_order,featured").eq("is_visible", true);
+  if (error) return outcome(error);
+  const wanted = [...new Set(ids)].slice(0, OPENING).flatMap((id) => data.filter((p) => p.id === id));
+  if (!wanted.length) return { error: "اختار مشروع ظاهر على الموقع." };
+  const places = wanted.map((p) => p.sort_order as number).sort((a, b) => a - b);
+  const results = await Promise.all([
+    supabase.from("projects").update({ featured: false }).eq("featured", true).not("id", "in", `(${wanted.map((p) => p.id).join(",")})`),
+    ...wanted.map((p, i) => supabase.from("projects").update({ featured: true, sort_order: places[i] }).eq("id", p.id)),
+  ]);
+  return outcome(results.find((r) => r.error)?.error ?? null);
 }

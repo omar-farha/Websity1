@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
-import Chip from "@mui/material/Chip";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import List from "@mui/material/List";
@@ -21,7 +20,7 @@ import {
   CheckSquare,
   Wallet,
   BellRing,
-  FileText,
+  Globe,
   Search,
   Inbox,
   LogOut,
@@ -32,17 +31,27 @@ import { signOut } from "@/app/dashboard/actions";
 
 export const DASHBOARD_DRAWER_WIDTH = 240;
 
-const navItems = [
-  { label: "Overview", href: "/dashboard", icon: LayoutDashboard, ready: true },
-  { label: "Search", href: "/dashboard/search", icon: Search, ready: true },
-  { label: "Leads", href: "/dashboard/leads", icon: Inbox, ready: true },
-  { label: "Clients", href: "/dashboard/clients", icon: Users, ready: true },
-  { label: "Projects", href: "/dashboard/projects", icon: FolderKanban, ready: true },
-  { label: "Tasks", href: "/dashboard/tasks", icon: CheckSquare, ready: true },
-  { label: "Finance", href: "/dashboard/finance", icon: Wallet, ready: true },
-  { label: "Follow-ups", href: "/dashboard/follow-ups", icon: BellRing, ready: true },
-  { label: "Content", href: "/dashboard/content", icon: FileText, ready: true },
-  { label: "Settings", href: "/dashboard/settings", icon: Settings, ready: true },
+const NAV = [
+  {
+    title: "الموقع",
+    items: [
+      { label: "محتوى الموقع", href: "/dashboard/content", icon: Globe },
+      { label: "رسايل الموقع", href: "/dashboard/leads", icon: Inbox },
+      { label: "الإعدادات والباسورد", href: "/dashboard/settings", icon: Settings },
+    ],
+  },
+  {
+    title: "شغل الشركة",
+    items: [
+      { label: "نظرة عامة", href: "/dashboard", icon: LayoutDashboard },
+      { label: "العملاء", href: "/dashboard/clients", icon: Users },
+      { label: "شغل العملاء", href: "/dashboard/projects", icon: FolderKanban },
+      { label: "المهام", href: "/dashboard/tasks", icon: CheckSquare },
+      { label: "الحسابات", href: "/dashboard/finance", icon: Wallet },
+      { label: "المتابعات", href: "/dashboard/follow-ups", icon: BellRing },
+      { label: "بحث", href: "/dashboard/search", icon: Search },
+    ],
+  },
 ];
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
@@ -50,48 +59,36 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <>
-      <List sx={{ px: 1, flex: 1 }}>
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = pathname === item.href;
-
-          if (!item.ready) {
-            return (
-              <ListItemButton key={item.href} disabled sx={{ borderRadius: 2, mb: 0.5 }}>
+      <Box component="nav" dir="rtl" lang="ar" aria-label="القائمة" sx={{ px: 1, flex: 1, overflowY: "auto" }}>
+        {NAV.map((group) => (
+          <List key={group.title} disablePadding sx={{ mb: 2 }}>
+            <Box component="li" sx={{ listStyle: "none", px: 2, pb: 0.5, fontSize: 13, color: "text.secondary" }}>{group.title}</Box>
+            {group.items.map(({ label, href, icon: Icon }) => (
+              <ListItemButton
+                key={href}
+                component={Link}
+                href={href}
+                selected={pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`))}
+                onClick={onNavigate}
+                sx={{ borderRadius: 2, mb: 0.25, textAlign: "start" }}
+              >
                 <ListItemIcon sx={{ minWidth: 36 }}>
                   <Icon size={18} />
                 </ListItemIcon>
-                <ListItemText primary={item.label} />
-                <Chip label="Soon" size="small" variant="outlined" />
+                <ListItemText primary={label} />
               </ListItemButton>
-            );
-          }
-
-          return (
-            <ListItemButton
-              key={item.href}
-              component={Link}
-              href={item.href}
-              selected={isActive}
-              onClick={onNavigate}
-              sx={{ borderRadius: 2, mb: 0.5 }}
-            >
-              <ListItemIcon sx={{ minWidth: 36 }}>
-                <Icon size={18} />
-              </ListItemIcon>
-              <ListItemText primary={item.label} />
-            </ListItemButton>
-          );
-        })}
-      </List>
+            ))}
+          </List>
+        ))}
+      </Box>
 
       <Box sx={{ p: 1 }}>
         <form action={signOut}>
-          <ListItemButton type="submit" component="button" sx={{ borderRadius: 2, width: "100%" }}>
+          <ListItemButton type="submit" component="button" dir="rtl" sx={{ borderRadius: 2, width: "100%", textAlign: "start" }}>
             <ListItemIcon sx={{ minWidth: 36 }}>
               <LogOut size={18} />
             </ListItemIcon>
-            <ListItemText primary="Log out" />
+            <ListItemText primary="تسجيل الخروج" />
           </ListItemButton>
         </form>
       </Box>

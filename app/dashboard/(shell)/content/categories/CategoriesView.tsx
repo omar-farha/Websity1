@@ -12,10 +12,10 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { deleteCategory, reorderCategory, saveCategory } from "./actions";
+import { Field } from "../Fields";
 import type { Category } from "./types";
 
 export default function CategoriesView({
@@ -33,18 +33,18 @@ export default function CategoriesView({
   const items = sorted.map((c) => ({ id: c.id, sort_order: c.sort_order }));
 
   return (
-    <Box>
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
+    <Box dir="rtl" lang="ar" sx={{ maxWidth: 1100, mx: "auto" }}>
+      <Box sx={{ display: "flex", gap: 2, justifyContent: "space-between", alignItems: "center", mb: 3 }}>
         <Box>
           <Typography variant="h5" fontWeight={700}>
-            Categories
+            اختيارات «نوع المشروع»
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            The business types (Brands, Gym &amp; Sportswear, Clinics…) used to filter projects and tag leads
+            بتظهر في فورم التواصل، وككلمات بحث للمشاريع.
           </Typography>
         </Box>
         <Button variant="contained" startIcon={<Plus size={16} />} onClick={() => setAddOpen(true)}>
-          Add category
+          ضيف اختيار
         </Button>
       </Box>
 
@@ -72,7 +72,7 @@ export default function CategoriesView({
                   color="error"
                   disabled={isPending}
                   onClick={() => {
-                    if (confirm(`Delete "${c.name}"? Projects or leads already using it will keep the name, but it won't be offered as a choice anymore.`)) {
+                    if (confirm(`تحذف «${c.name}»؟ المشاريع والرسايل القديمة هتفضل زي ما هي.`)) {
                       startTransition(() => deleteCategory(c.id));
                     }
                   }}
@@ -84,8 +84,8 @@ export default function CategoriesView({
           </Card>
         ))}
         {categories.length === 0 && (
-          <Box sx={{ border: "1px dashed", borderColor: "divider", borderRadius: 2, py: 8, textAlign: "center" }}>
-            <Typography color="text.secondary">No categories yet.</Typography>
+          <Box sx={{ border: "1px dashed", borderColor: "divider", borderRadius: "10px", py: 8, textAlign: "center" }}>
+            <Typography color="text.secondary">مفيش اختيارات لسه.</Typography>
           </Box>
         )}
       </Stack>
@@ -112,13 +112,13 @@ function CategoryFormDialog({ category, onClose }: { category?: Category; onClos
   }
 
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="xs">
-      <form action={handleSubmit}>
+    <Dialog open onClose={onClose} fullWidth maxWidth="xs" slotProps={{ paper: { sx: { bgcolor: "#0b0f12" } } }}>
+      <form action={handleSubmit} dir="rtl">
         {category && <input type="hidden" name="id" value={category.id} />}
         {category && <input type="hidden" name="previous_name" value={category.name} />}
-        <DialogTitle>{category ? "Rename category" : "Add category"}</DialogTitle>
+        <DialogTitle>{category ? "غيّر الاسم" : "اختيار جديد"}</DialogTitle>
         <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
-          <TextField name="name" label="Name" defaultValue={category?.name} required autoFocus fullWidth size="small" />
+          <Field name="name" label="الاسم" dir="auto" defaultValue={category?.name} required />
           {error && (
             <Typography variant="body2" color="error">
               {error}
@@ -126,9 +126,9 @@ function CategoryFormDialog({ category, onClose }: { category?: Category; onClos
           )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>إلغاء</Button>
           <Button type="submit" variant="contained" disabled={isPending}>
-            {isPending ? "Saving…" : "Save"}
+            {isPending ? "بيتحفظ…" : "احفظ"}
           </Button>
         </DialogActions>
       </form>

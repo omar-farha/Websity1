@@ -1,7 +1,6 @@
 import { getCategoryNames } from "@/app/lib/categories";
 import { getVisibleFaqs } from "@/app/lib/faqs";
 import { INSTAGRAM_URL, LINKEDIN_URL, PHONE_DISPLAY, whatsapp } from "@/app/lib/site";
-import { FAQS_AR } from "@/app/lib/arabic";
 import type { Lang } from "@/app/lib/lang";
 import ContactForm from "./ContactForm";
 
@@ -26,8 +25,7 @@ const T = {
 
 export default async function Contact({ lang }: { lang: Lang }) {
   const t = T[lang];
-  const [categories, stored] = await Promise.all([getCategoryNames(), getVisibleFaqs()]);
-  const faqs = lang === "ar" ? stored.map((faq) => ({ ...faq, ...FAQS_AR[faq.question] })) : stored;
+  const [categories, faqs] = await Promise.all([getCategoryNames(), getVisibleFaqs(lang)]);
 
   return (
     <section id="contact" data-anchor className="relative z-10 bg-paper px-5 py-20 md:px-10 md:py-28">

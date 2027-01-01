@@ -1,14 +1,15 @@
 import ClientSigns from "@/app/components/site/ClientSigns";
+import type { ClientLogo } from "@/app/lib/clients";
 import type { Lang } from "@/app/lib/lang";
 import type { Review } from "@/app/lib/reviews";
 
 type Texts = { lang: Lang };
 const H2 = "shout text-[clamp(2.3rem,6vw,6rem)]";
 
-export function Signs({ lang }: Texts) {
+export function Signs({ lang, logos }: Texts & { logos: ClientLogo[] }) {
   return (
     <section id="after-tour" data-anchor aria-label={lang === "ar" ? "عملاءنا" : "Clients"} className="relative z-10 -mt-9 rounded-t-[36px] bg-paper pt-12 md:pt-16">
-      <ClientSigns />
+      {logos.length > 0 && <ClientSigns logos={logos} />}
     </section>
   );
 }
