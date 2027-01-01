@@ -1,44 +1,50 @@
-import CityStage from "@/app/components/city/CityStage";
-import { citySheet } from "@/app/lib/citySheet";
 import type { Lang } from "@/app/lib/lang";
 import { toWorkItem, type WorkItem } from "@/app/lib/portfolio";
-import { getVisibleProjects } from "@/app/lib/projects";
+import { getVisibleProjects, type Project } from "@/app/lib/projects";
 import { reviewsOf } from "@/app/lib/reviews";
 import { tourOf } from "@/app/lib/tour";
-import BuildingSite from "./BuildingSite";
 import Contact from "./Contact";
-import { Hero, Reviews, Signs, Work } from "./Sections";
+import Deck from "./Deck";
+import GoingUp from "./GoingUp";
+import NotTemplates from "./NotTemplates";
+import Rebrands, { type Rebrand } from "./Rebrands";
+import { Reviews, Services, Signs } from "./Sections";
+import Shelves from "./Shelves";
 
-/** Shown large below the opening, and on the building: not stops on the tour. */
-const SHEETS = ["online-coaching-coaching-platform", "luxury-perfume-e-commerce-website", "skincare-e-commerce-website"];
-const SHOWCASE = "dried-fruits-e-commerce-website";
+/** Brands that look nothing like each other, for the template to be rubbed off. */
+const FACES = ["toma-restaurant-restaurant-website", "skincare-e-commerce-website", "fashion-store-e-commerce-website", "online-coaching-coaching-platform", "dried-fruits-e-commerce-website"];
 
-/** The city opens the page; below it everything is an ordinary scroll. */
+/** Projects with a "before" picture in the dashboard. Until there is one the
+ * live site shows no such section; while developing, a marked sample stands in. */
+function rebrandsOf(projects: Project[], items: WorkItem[]): { items: Rebrand[]; sample: boolean } {
+  const pairs = projects.flatMap((p, i) =>
+    p.before_url ? [{ slug: p.slug, name: items[i].name, before: p.before_url, after: p.image_url, phone: p.phone_url }] : []
+  );
+  if (pairs.length || process.env.NODE_ENV === "production") return { items: pairs, sample: false };
+  const i = Math.max(0, projects.findIndex((p) => p.slug === "skincare-e-commerce-website"));
+  const p = projects[i];
+  return { items: p ? [{ slug: p.slug, name: items[i].name, before: "/projects/before/tuana.webp", after: p.image_url, phone: p.phone_url }] : [], sample: true };
+}
+
 export default async function Home({ lang }: { lang: Lang }) {
   const projects = await getVisibleProjects();
   const items = projects.map((p) => toWorkItem(p, lang));
-  const tour = tourOf(items, projects.filter((p) => p.featured).map((p) => p.slug));
-  const toured = new Set(tour.map((item) => item.slug));
-  const city = [...tour, ...items.filter((item) => !toured.has(item.slug))];
-  const bySlug = (slug: string) => items.filter((item) => item.slug === slug);
-  const fresh = (item: WorkItem) => !toured.has(item.slug);
-  const sheets = [...new Set([...SHEETS.flatMap(bySlug).filter(fresh), ...items.filter(fresh)])].slice(0, 3);
-  const showcase = bySlug(SHOWCASE)[0] ?? items.find((item) => item.live);
+  const deck = tourOf(items, projects.filter((p) => p.featured).map((p) => p.slug));
+  // the ones the opening already showed come last
+  const shelved = [...items.filter((item) => !deck.includes(item)), ...deck];
+  const rebrands = rebrandsOf(projects, items);
+  const faces = FACES.flatMap((slug) => items.filter((item) => item.slug === slug));
+  const shown = (faces.length ? faces : items.slice(0, 5)).map(({ slug, name, image }) => ({ slug, name, image }));
 
   return (
     <>
-      {tour.length > 0 ? (
-        <CityStage lang={lang} items={city} stops={tour.length} sheet={citySheet(items.map((item) => item.image))} place={city.map((item) => items.indexOf(item))}>
-          <Hero lang={lang} />
-        </CityStage>
-      ) : (
-        <div className="city-still h-svh min-h-[600px]">
-          <Hero lang={lang} />
-        </div>
-      )}
+      <Deck lang={lang} items={deck} />
       <Signs lang={lang} />
-      {sheets.length > 0 && <Work lang={lang} items={sheets} count={items.length} />}
-      <BuildingSite lang={lang} picture={showcase?.image ?? ""} live={showcase?.live ?? null} />
+      {items.length > 0 && <Shelves lang={lang} items={shelved} />}
+      {rebrands.items.length > 0 && <Rebrands lang={lang} {...rebrands} />}
+      {shown.length > 0 && <NotTemplates lang={lang} faces={shown} />}
+      <Services lang={lang} />
+      <GoingUp lang={lang} />
       <Reviews lang={lang} {...reviewsOf(projects, lang)} />
       <Contact lang={lang} />
     </>

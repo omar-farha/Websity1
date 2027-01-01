@@ -53,7 +53,6 @@ export default function Navbar({ lang }: { lang: Lang }) {
   const t = T[lang];
   const pathname = usePathname();
   const active = useActiveItem(pathname);
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -61,13 +60,6 @@ export default function Navbar({ lang }: { lang: Lang }) {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   // A native modal dialog brings focus trapping and Escape for free.
   useEffect(() => {
@@ -88,11 +80,9 @@ export default function Navbar({ lang }: { lang: Lang }) {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${
-        scrolled || isHome(pathname) ? "bg-paper/80 backdrop-blur-md" : "bg-gradient-to-b from-paper/70 to-transparent"
-      }`}
+      className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-6"
     >
-      <div className="mx-auto flex h-[72px] max-w-[1600px] items-center justify-between px-5 md:px-10">
+      <div className="mx-auto flex h-[60px] max-w-[1500px] items-center justify-between rounded-full border-2 border-[var(--edge)] bg-paper px-4 shadow-[4px_4px_0_var(--drop)] md:px-6">
         <Link href={to(lang, "/")} aria-label={t.home} className="-m-2 p-2">
           <Logo />
         </Link>
@@ -120,9 +110,10 @@ export default function Navbar({ lang }: { lang: Lang }) {
           href={swap(pathname)}
           hrefLang={lang === "ar" ? "en" : "ar"}
           lang={lang === "ar" ? "en" : "ar"}
-          className="inline-flex h-11 items-center px-2 font-semibold transition-colors hover:text-deep"
+          className="inline-flex h-11 min-w-11 items-center justify-center px-2 font-bold transition-colors hover:text-deep"
         >
-          {lang === "ar" ? "English" : "عربي"}
+          <span className="max-[430px]:hidden">{lang === "ar" ? "English" : "عربي"}</span>
+          <span className="min-[431px]:hidden" aria-label={lang === "ar" ? "English" : "عربي"}>{lang === "ar" ? "EN" : "ع"}</span>
         </Link>
         <DayNight label={lang === "ar" ? "الوضع الليلي" : "Night mode"} />
 
@@ -131,7 +122,7 @@ export default function Navbar({ lang }: { lang: Lang }) {
           onClick={() => setOpen(true)}
           aria-haspopup="dialog"
           aria-expanded={open}
-          className="-me-3 h-11 px-3 font-semibold md:hidden"
+          className="-me-2 h-11 px-2 font-semibold md:hidden"
         >
           {t.menu}
         </button>

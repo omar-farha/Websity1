@@ -45,7 +45,7 @@ export const PROJECTS_AR: Record<string, ArabicProject> = {
     features: ["تسوّق بالأقسام", "مفضلة وحسابات للعملاء", "صفحات الشحن والاسترجاع"],
   },
   "luxury-perfume-e-commerce-website": {
-    name: "Yuki Glow",
+    name: "Blossom",
     kind: "متجر برفانات",
     summary: "محل برفانات، كل إزازة فيه واخدة مساحتها كأنها في معرض.",
     description: "متجر أونلاين لبراند برفانات، معمول عشان يحسّسك بالفخامة. صور كبيرة وحركة هادية وتصفح سلس من روح البراند.",

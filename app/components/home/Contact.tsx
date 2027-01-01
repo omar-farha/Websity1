@@ -30,10 +30,10 @@ export default async function Contact({ lang }: { lang: Lang }) {
   const faqs = lang === "ar" ? stored.map((faq) => ({ ...faq, ...FAQS_AR[faq.question] })) : stored;
 
   return (
-    <section id="contact" data-anchor className="relative z-10 bg-mist px-5 py-20 md:px-10 md:py-28">
+    <section id="contact" data-anchor className="relative z-10 bg-paper px-5 py-20 md:px-10 md:py-28">
       <div className="mx-auto grid max-w-[1520px] gap-y-16 lg:grid-cols-[1fr_1.15fr] gap-x-20">
         <div>
-          <h2 className="wide text-[clamp(2.25rem,4.6vw,4.75rem)]">{t.title}</h2>
+          <h2 className="shout text-[clamp(2.3rem,5vw,5.2rem)]">{t.title}</h2>
           <p className="mt-5 max-w-[42ch] text-lg leading-snug text-ink/80">
             {t.text}
           </p>

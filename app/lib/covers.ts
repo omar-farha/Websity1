@@ -22,5 +22,13 @@ const COVERS: Record<string, string> = {
 
 export function coverFor(imageUrl: string): string {
   const slug = COVERS[imageUrl?.split("/").pop() ?? ""];
-  return slug ? `/projects/covers/${slug}.webp` : imageUrl;
+  return slug ? `/projects/screens/${slug}.webp` : imageUrl;
+}
+
+// No phone picture of these ships with the site: they aren't online, or not in a state to photograph.
+const NO_PHONE = ["personal-portfolio", "ne3ma", "car-wash-service-booking-website", "perfumes-accessories-e-commerce-website"];
+
+/** The phone picture that ships with the site, until one is uploaded. */
+export function phoneFor(slug: string): string | null {
+  return Object.values(COVERS).includes(slug) && !NO_PHONE.includes(slug) ? `/projects/screens/${slug}-phone.webp` : null;
 }

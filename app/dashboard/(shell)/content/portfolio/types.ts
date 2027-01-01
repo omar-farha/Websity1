@@ -10,6 +10,10 @@ export type PortfolioProject = {
   stack: string[];
   image_url: string;
   live_url: string | null;
+  // missing until migration 019 is run
+  mobile_image_url?: string | null;
+  before_image_url?: string | null;
+  section?: string | null;
   testimonial_name: string;
   testimonial_role: string;
   testimonial_rating: number;

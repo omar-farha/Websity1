@@ -1,6 +1,7 @@
 import { PROJECTS_AR, TYPES_AR } from "./arabic";
 import type { Lang } from "./lang";
 import type { Project } from "./projects";
+import type { Section } from "./sections";
 import { CASE_STUDIES, type Shot } from "./caseStudies";
 import { splitTitle } from "./projectDisplay";
 
@@ -28,6 +29,7 @@ export type WorkItem = {
   also: string;
   image: string;
   mobileImage: string | null;
+  section: Section;
   live: string | null;
 };
 
@@ -68,17 +70,18 @@ export function toWorkItem(project: Project, lang: Lang = "en"): WorkItem {
     description,
     also: lang === "ar" ? `${name} ${here.kind}` : `${arabic?.name ?? ""} ${arabic?.kind ?? ""}`,
     image: project.image_url,
-    mobileImage: study?.shots?.find((s) => s.kind === "mobile")?.src ?? null,
+    mobileImage: project.phone_url,
+    section: project.section,
     live: project.live_url,
   };
 }
 
-/** Everything there is to show beyond the main screenshot. */
+/** Everything there is to show beyond the laptop and the phone. */
 export function shotsOf(project: Project, lang: Lang = "en"): Shot[] {
   const { name } = toWorkItem(project, lang);
   const uploaded = project.gallery.map((src): Shot => ({ src, kind: "desktop", alt: lang === "ar" ? `موقع ${name}` : `${name} website` }));
-  const known = CASE_STUDIES[project.slug]?.shots ?? [];
-  return [...(lang === "ar" ? known.map((s) => ({ ...s, alt: `موقع ${name}${s.kind === "mobile" ? " على الموبايل" : ""}` })) : known), ...uploaded];
+  const known = CASE_STUDIES[project.slug]?.shots?.filter((s) => s.kind === "desktop") ?? [];
+  return [...(lang === "ar" ? known.map((s) => ({ ...s, alt: `موقع ${name}` })) : known), ...uploaded];
 }
 
 /** Types actually present in the portfolio, most common first. */

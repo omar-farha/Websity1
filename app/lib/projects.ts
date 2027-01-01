@@ -1,5 +1,6 @@
 import { cache } from "react";
-import { coverFor } from "@/app/lib/covers";
+import { coverFor, phoneFor } from "@/app/lib/covers";
+import { sectionOf, type Section } from "@/app/lib/sections";
 import { createClient } from "@/app/lib/supabase/server";
 
 export type Testimonial = {
@@ -19,6 +20,11 @@ export type Project = {
   tags: string[];
   stack: string[];
   image_url: string;
+  /** The same site on a phone. */
+  phone_url: string | null;
+  /** What the client had before we redid it. */
+  before_url: string | null;
+  section: Section;
   live_url: string | null;
   featured: boolean;
   gallery: string[];
@@ -38,6 +44,10 @@ type ProjectRow = {
   live_url: string | null;
   featured: boolean | null;
   gallery_urls: string[] | null;
+  // added by migration 019
+  mobile_image_url?: string | null;
+  before_image_url?: string | null;
+  section?: string | null;
   testimonial_name: string;
   testimonial_role: string;
   testimonial_rating: number;
@@ -46,6 +56,7 @@ type ProjectRow = {
 
 const COLUMNS =
   "slug,title,role,year,tagline,description,tags,stack,image_url,live_url,featured,gallery_urls,testimonial_name,testimonial_role,testimonial_rating,testimonial_quote";
+const PICTURES = ",mobile_image_url,before_image_url,section";
 
 function mapRow(row: ProjectRow): Project {
   return {
@@ -58,6 +69,9 @@ function mapRow(row: ProjectRow): Project {
     tags: row.tags ?? [],
     stack: row.stack ?? [],
     image_url: coverFor(row.image_url),
+    phone_url: row.mobile_image_url || phoneFor(row.slug),
+    before_url: row.before_image_url || null,
+    section: sectionOf({ section: row.section, title: row.title, tags: row.tags ?? [] }),
     live_url: /^https?:\/\//i.test(row.live_url ?? "") ? row.live_url : null,
     featured: row.featured ?? false,
     gallery: row.gallery_urls ?? [],
@@ -74,17 +88,17 @@ function mapRow(row: ProjectRow): Project {
 // same list.
 export const getVisibleProjects = cache(async (): Promise<Project[]> => {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("projects")
-    .select(COLUMNS)
-    .eq("is_visible", true)
-    .order("sort_order", { ascending: true });
+  const read = (columns: string) =>
+    supabase.from("projects").select(columns).eq("is_visible", true).order("sort_order", { ascending: true });
+  let { data, error } = await read(COLUMNS + PICTURES);
+  // 42703: migration 019 hasn't been run yet
+  if (error?.code === "42703") ({ data, error } = await read(COLUMNS));
 
   if (error || !data) {
     if (error) console.warn("Failed to load projects:", error.message);
     return [];
   }
 
-  return (data as ProjectRow[]).map(mapRow);
+  return (data as unknown as ProjectRow[]).map(mapRow);
 });
 

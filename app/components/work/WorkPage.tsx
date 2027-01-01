@@ -11,7 +11,7 @@ export default async function WorkPage({ lang }: { lang: Lang }) {
   return (
     <div className="px-5 pb-24 pt-32 md:px-10 md:pb-36 md:pt-40">
       <div className="mx-auto max-w-[1520px]">
-        <h1 className="wide text-[clamp(2.75rem,8vw,8.5rem)]">{ar ? "كل المشاريع" : "All projects"}</h1>
+        <h1 className="shout text-[clamp(2.75rem,8vw,8.5rem)]">{ar ? "كل المشاريع" : "All projects"}</h1>
         {items.length > 0 ? (
           <WorkBrowser lang={lang} items={items} typeNames={ar ? TYPES_AR : {}} />
         ) : (

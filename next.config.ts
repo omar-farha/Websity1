@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
     return ["/city", "/black", "/habd"].map((source) => ({ source, destination: source === "/habd" ? "/ar" : "/", permanent: false }));
   },
   async headers() {
-    return ["/scene/:path*", "/logos/:path*", "/projects/shots/:path*", "/projects/covers/:path*"].map((source) => ({
+    return ["/scene/:path*", "/logos/:path*", "/projects/shots/:path*", "/projects/screens/:path*"].map((source) => ({
       source,
       headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }],
     }));

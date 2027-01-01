@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { submitLead, type LeadFormState } from "@/app/lib/leads";
 import { LEAD_LIMITS, type LeadField } from "@/app/lib/leadLimits";
 import { trackLead } from "@/app/lib/track";
@@ -23,6 +23,7 @@ const EN = {
   choose: "Choose one",
   send: "Send message",
   sending: "Sending",
+  hello: (name: string, left: number) => (left ? `${name ? `Hi ${name}, ` : ""}${left} to go` : "All set, send it"),
 };
 const AR: typeof EN = {
   doneTitle: "رسالتك وصلت",
@@ -31,6 +32,7 @@ const AR: typeof EN = {
   choose: "اختار",
   send: "ابعت",
   sending: "بيتبعت",
+  hello: (name, left) => (left ? `${name ? `أهلًا ${name}، ` : ""}فاضل ${left}` : "كله تمام، ابعت"),
 };
 const AR_FIELDS: Record<LeadField, { label: string; hint?: string; missing: string }> = {
   name: { label: "اسمك", missing: "اكتب اسمك." },
@@ -64,6 +66,12 @@ export default function ContactForm({ categories, lang }: { categories: string[]
   const [state, action, pending] = useActionState<LeadFormState, FormData>(submitLead, {});
   const doneRef = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const [typed, setTyped] = useState({ name: "", left: FIELDS.length as number });
+  const count = () => {
+    const data = new FormData(formRef.current!);
+    const has = (name: string) => String(data.get(name) ?? "").trim();
+    setTyped({ name: has("name").split(" ")[0].slice(0, 14), left: FIELDS.filter((f) => !has(f.name)).length });
+  };
 
   useEffect(() => {
     if (state.success) {
@@ -76,14 +84,14 @@ export default function ContactForm({ categories, lang }: { categories: string[]
 
   if (state.success) {
     return (
-      <div className="cut cut-lg self-start bg-paper p-7 md:p-12" role="status">
+      <div className="slab self-start bg-card p-7 md:p-12" role="status">
         <h3 ref={doneRef} tabIndex={-1} className="wide text-3xl outline-none md:text-5xl">
           {t.doneTitle}
         </h3>
         <p className="mt-5 max-w-[44ch] text-lg text-ink/80">
           {t.doneText}
         </p>
-        <a href={whatsapp(lang)} target="_blank" rel="noopener noreferrer" className="btn btn-primary cut mt-7">
+        <a href={whatsapp(lang)} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-7">
           {t.whatsapp}
         </a>
       </div>
@@ -91,7 +99,10 @@ export default function ContactForm({ categories, lang }: { categories: string[]
   }
 
   return (
-    <form ref={formRef} action={action} className="cut cut-lg self-start bg-paper p-5 sm:p-8 md:p-10" noValidate>
+    <form ref={formRef} action={action} onInput={count} className="slab relative self-start bg-card p-5 sm:p-8 md:p-10" noValidate>
+      <p aria-hidden className="sticker absolute -top-5 end-5 rotate-2">
+        <span key={typed.left} className="tick inline-block"><bdi>{t.hello(typed.name, typed.left)}</bdi></span>
+      </p>
       <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
         {FIELDS.map((field) => {
           const error = state.fields?.[field.name] && (ar ? AR_FIELDS[field.name].missing : state.fields[field.name]);
@@ -151,7 +162,7 @@ export default function ContactForm({ categories, lang }: { categories: string[]
 
       <div aria-live="polite">{state.error && <p className="mt-6 text-alert">{ar ? arabicError(state) : state.error}</p>}</div>
 
-      <button type="submit" disabled={pending} className="btn btn-primary cut mt-7 w-full disabled:opacity-60">
+      <button type="submit" disabled={pending} className="btn btn-primary fill mt-7 w-full disabled:opacity-60" style={{ "--full": 1 - typed.left / FIELDS.length } as React.CSSProperties}>
         {pending ? t.sending : t.send}
       </button>
     </form>

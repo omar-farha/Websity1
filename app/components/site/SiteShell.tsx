@@ -1,5 +1,6 @@
 import Footer from "./Footer";
 import Navbar from "./Navbar";
+import Pointer from "./Pointer";
 import Pixels from "./Pixels";
 import SmoothScroll from "./SmoothScroll";
 import { DAYLIGHT_SCRIPT } from "@/app/lib/daylightScript";
@@ -16,6 +17,7 @@ export default async function SiteShell({ lang, fonts, children }: { lang: Lang;
         {lang === "ar" ? "ادخل على المحتوى" : "Skip to content"}
       </a>
       <SmoothScroll />
+      <Pointer />
       <Navbar lang={lang} />
       <main id="main" tabIndex={-1} className="outline-none">
         {children}

@@ -1,16 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import InView from "@/app/components/site/InView";
-import { to, type Lang } from "@/app/lib/lang";
+import type { Lang } from "@/app/lib/lang";
+import ProjectCard from "./ProjectCard";
 import { countTypes, type WorkItem } from "@/app/lib/portfolio";
 
 const PAGE = 24;
-
-// Rows alternate wide/narrow so the grid reads like a spread, not a table.
-const SPANS = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-5", "lg:col-span-7", "lg:col-span-6", "lg:col-span-6"];
 
 const T = {
   en: {
@@ -21,13 +16,9 @@ const T = {
     some: (n: number, of: number) => `${n} of ${of} projects`,
     none: (q: string) => `Nothing matches “${q}”`,
     empty: "No projects of this type yet",
-    hint: "{t.hint}",
+    hint: "Try a shorter word, or go back to all projects.",
     reset: "Show all projects",
     more: (n: number) => `Show ${n} more`,
-    site: (name: string) => `${name} website`,
-    view: "View project",
-    live: "Live website",
-    tab: "(opens in a new tab)",
   },
   ar: {
     filter: "فلترة بالنوع",
@@ -40,10 +31,6 @@ const T = {
     hint: "جرّب كلمة أقصر، أو ارجع لكل المشاريع.",
     reset: "ورّيني كل المشاريع",
     more: (n: number) => `ورّيني ${n} كمان`,
-    site: (name: string) => `موقع ${name}`,
-    view: "شوف المشروع",
-    live: "افتح الموقع",
-    tab: "(بيفتح في صفحة جديدة)",
   },
 };
 
@@ -56,60 +43,6 @@ const plain = (text: string) =>
     .replace(/ى/g, "ي")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
-
-function Card({ lang, item, index, eager }: { lang: Lang; item: WorkItem; index: number; eager: boolean }) {
-  const t = T[lang];
-  const href = to(lang, `/projects/${item.slug}`);
-  const span = SPANS[index % SPANS.length];
-  const wide = span.endsWith("7");
-  return (
-    <InView as="li" className={`group relative flex flex-col ${span}`}>
-      <div className="cut cut-lg relative aspect-[16/10] bg-line p-px transition-colors duration-300 group-focus-within:bg-teal group-hover:bg-teal group-data-[on=true]:bg-teal lg:aspect-auto lg:h-[clamp(320px,29vw,470px)]">
-        <div className="cut cut-lg relative h-full overflow-hidden bg-mist">
-          <Image
-            src={item.image}
-            alt={t.site(item.name)}
-            fill
-            priority={eager}
-            sizes={wide ? "(min-width: 1024px) 56vw, 100vw" : "(min-width: 1024px) 42vw, 100vw"}
-            className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03] group-data-[on=true]:scale-[1.03]"
-          />
-          {wide && item.mobileImage && (
-            <span className="absolute -bottom-[8%] end-[6%] block aspect-[39/80] h-[76%] overflow-hidden rounded-lg border-2 border-[#16252b] shadow-[0_20px_50px_rgb(7_60_66/0.3)] transition-transform duration-700 ease-out group-hover:-translate-y-[6%] group-data-[on=true]:-translate-y-[10%] lg:rounded-2xl lg:border-4">
-              <Image src={item.mobileImage} alt="" fill sizes="180px" className="object-cover object-top" />
-            </span>
-          )}
-        </div>
-      </div>
-      <div className="mt-5 flex flex-1 flex-col">
-        <h2 className="semi-wide text-2xl md:text-[1.75rem]">
-          {/* The title's link covers the whole card. */}
-          <Link href={href} className="after:absolute after:inset-0 after:content-['']">
-            <bdi>{item.name}</bdi>
-          </Link>
-        </h2>
-        <p className="mt-1 text-smoke" dir="auto">{item.kind}</p>
-        <p className="mt-3 max-w-[56ch] leading-relaxed text-ink/75" dir="auto">{item.summary}</p>
-        <div className="mt-2 flex flex-wrap gap-x-7">
-          <span className="link inline-flex min-h-11 items-center group-hover:text-deep group-data-[on=true]:text-deep" aria-hidden>
-            {t.view}
-          </span>
-          {item.live && (
-            <a
-              href={item.live}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link relative z-10 inline-flex min-h-11 items-center text-ink/75"
-            >
-              {t.live}
-              <span className="sr-only"> {item.name} {t.tab}</span>
-            </a>
-          )}
-        </div>
-      </div>
-    </InView>
-  );
-}
 
 export default function WorkBrowser({ lang, items, typeNames }: { lang: Lang; items: WorkItem[]; typeNames: Record<string, string> }) {
   const t = T[lang];
@@ -164,8 +97,8 @@ export default function WorkBrowser({ lang, items, typeNames }: { lang: Lang; it
                 type="button"
                 aria-pressed={on}
                 onClick={() => setType(kind.name)}
-                className={`cut inline-flex min-h-12 shrink-0 items-center gap-2 px-5 font-medium transition-colors [--cut:8px] ${
-                  on ? "bg-teal text-on-teal focus-visible:!outline-on-teal" : "bg-mist text-ink hover:bg-line"
+                className={`inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full border-2 border-[var(--edge)] px-5 font-bold transition-colors ${
+                  on ? "bg-teal text-on-teal focus-visible:!outline-on-teal" : "bg-card text-ink hover:bg-mist"
                 }`}
               >
                 {kind.name ? (typeNames[kind.name] ?? kind.name) : t.every}
@@ -197,9 +130,11 @@ export default function WorkBrowser({ lang, items, typeNames }: { lang: Lang; it
       </p>
 
       {found.length > 0 ? (
-        <ul className="mt-8 grid grid-cols-1 gap-x-6 gap-y-14 md:gap-y-20 lg:grid-cols-12">
+        <ul className="mt-8 grid gap-6 sm:grid-cols-2 md:gap-8 xl:grid-cols-3">
           {found.slice(0, limit).map((item, i) => (
-            <Card key={item.slug} lang={lang} item={item} index={i} eager={i === 0} />
+            <li key={item.slug}>
+              <ProjectCard lang={lang} item={item} index={i} eager={i === 0} full sizes="(min-width: 1280px) 460px, (min-width: 640px) 46vw, 90vw" />
+            </li>
           ))}
         </ul>
       ) : (
@@ -208,14 +143,14 @@ export default function WorkBrowser({ lang, items, typeNames }: { lang: Lang; it
             {query.trim() ? t.none(query.trim()) : t.empty}
           </h2>
           <p className="mt-3 text-ink/75">{t.hint}</p>
-          <button type="button" onClick={reset} className="btn btn-primary cut mt-7">
+          <button type="button" onClick={reset} className="btn btn-primary mt-7">
             {t.reset}
           </button>
         </div>
       )}
 
       {found.length > limit && (
-        <button type="button" onClick={() => setLimit((n) => n + PAGE)} className="btn btn-quiet cut mt-14">
+        <button type="button" onClick={() => setLimit((n) => n + PAGE)} className="btn btn-quiet mt-14">
           {t.more(Math.min(PAGE, found.length - limit))}
         </button>
       )}

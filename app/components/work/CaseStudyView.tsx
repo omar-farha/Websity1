@@ -6,6 +6,7 @@ import type { CaseStudy, Shot } from "@/app/lib/caseStudies";
 import type { WorkItem } from "@/app/lib/portfolio";
 import type { Project } from "@/app/lib/projects";
 import { hasRealTestimonial } from "@/app/lib/projectDisplay";
+import Devices from "@/app/components/site/Devices";
 import InView from "@/app/components/site/InView";
 import { hostOf } from "@/app/lib/site";
 
@@ -38,32 +39,13 @@ function Notes({ title, items }: { title: string; items?: string[] }) {
   );
 }
 
-/** A phone beside the first desktop view, then the rest at full width. */
 function Gallery({ title, shots }: { title: string; shots: Shot[] }) {
   if (!shots.length) return null;
-  const mobile = shots.find((s) => s.kind === "mobile");
-  const [first, ...rest] = shots.filter((s) => s.kind === "desktop");
   return (
     <section aria-label={title} className="px-5 md:px-10">
       <div className="mx-auto grid max-w-[1520px] gap-6 md:gap-10">
-        <div className="cut cut-lg grid items-center gap-10 bg-mist px-6 py-12 md:grid-cols-12 md:px-[6%] md:py-[6%]">
-          {first && (
-            <div className={`relative aspect-[16/10] overflow-hidden ${mobile ? "md:col-span-8" : "md:col-span-12"}`}>
-              <Image src={first.src} alt={first.alt} fill sizes="(min-width: 768px) 60vw, 100vw" className="object-cover object-top" />
-            </div>
-          )}
-          {mobile && (
-            <div
-              className={`relative mx-auto aspect-[39/84] w-full max-w-[270px] overflow-hidden rounded-[26px] border-[6px] border-[#16252b] ${
-                first ? "md:col-span-4" : "md:col-span-12"
-              }`}
-            >
-              <Image src={mobile.src} alt={mobile.alt} fill sizes="270px" className="object-cover object-top" />
-            </div>
-          )}
-        </div>
-        {rest.map((shot) => (
-          <div key={shot.src} className="cut cut-lg relative aspect-[16/10] overflow-hidden bg-mist">
+        {shots.map((shot) => (
+          <div key={shot.src} className="slab relative aspect-[16/10] overflow-hidden bg-mist">
             <Image src={shot.src} alt={shot.alt} fill sizes="(min-width: 1600px) 1520px, 100vw" className="object-cover object-top" />
           </div>
         ))}
@@ -76,14 +58,8 @@ function Neighbour({ lang, item, label, end = false }: { lang: Lang; item: WorkI
   return (
     <InView className="group">
       <Link href={to(lang, `/projects/${item.slug}`)} className={`flex flex-col gap-5 ${end ? "sm:items-end sm:text-end" : ""}`}>
-        <span className="cut cut-lg relative block aspect-[2.1] w-full overflow-hidden bg-mist">
-          <Image
-            src={item.image}
-            alt=""
-            fill
-            sizes="(min-width: 640px) 48vw, 100vw"
-            className="object-cover object-top opacity-70 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100 group-focus-within:opacity-100 group-data-[on=true]:scale-[1.03] group-data-[on=true]:opacity-100"
-          />
+        <span className="slab block w-full bg-teal px-[12%] py-[6%]">
+          <Devices laptop={item.image} phone={item.mobileImage} sizes="(min-width: 640px) 36vw, 76vw" />
         </span>
         <span>
           <span className="block text-smoke">{label}</span>
@@ -132,7 +108,7 @@ export default function CaseStudyView({
             <div>
               <p className="max-w-[40ch] text-lg leading-snug text-ink/85 md:text-xl" dir="auto">{item.summary}</p>
               {item.live && (
-                <a href={item.live} target="_blank" rel="noopener noreferrer" className="btn btn-primary cut mt-6">
+                <a href={item.live} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-6">
                   {t.visit}
                   <span className="sr-only"> {t.tab}</span>
                 </a>
@@ -143,17 +119,9 @@ export default function CaseStudyView({
       </header>
 
       <div className="mt-10 px-5 md:mt-14 md:px-10">
-        <div className="doorway cut cut-lg mx-auto max-w-[1520px]">
-          <div className="relative aspect-[1.9] overflow-hidden bg-mist">
-            <Image
-              src={item.image}
-              alt={t.cover(item.name)}
-              fill
-              priority
-              sizes="(min-width: 1600px) 1520px, 100vw"
-              className="object-cover object-top"
-            />
-          </div>
+        <div className="slab mx-auto max-w-[1520px] bg-teal px-[5%] py-[6%]">
+          <span className="sr-only">{t.cover(item.name)}</span>
+          <Devices laptop={item.image} phone={item.mobileImage} eager sizes="(min-width: 1100px) 1000px, 88vw" className="mx-auto max-w-[1080px]" />
         </div>
       </div>
 
@@ -200,7 +168,7 @@ export default function CaseStudyView({
         <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-8">
           <h2 className="wide max-w-[18ch] text-[clamp(1.9rem,4.4vw,4.25rem)]">{t.want}</h2>
           <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
-            <Link href={to(lang, "/#contact")} className="btn btn-primary cut">
+            <Link href={to(lang, "/#contact")} className="btn btn-primary">
               {t.start}
             </Link>
             {item.live && (

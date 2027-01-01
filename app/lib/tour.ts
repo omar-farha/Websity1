@@ -1,16 +1,19 @@
 import type { WorkItem } from "./portfolio";
 
-/** Where scrolling stops in the opening; projects marked featured in the
- * dashboard are added after these. */
+/** How many projects the homepage opens with. */
+export const OPENING = 5;
+
+/** The opening shows the projects starred in the dashboard, in the dashboard's
+ * order. Until one is starred it shows these. */
 const TOUR = [
   "toma-restaurant-restaurant-website",
   "fashion-store-e-commerce-website",
   "safe-sahel-luxury-property-rental-platform",
-  "perfumes-accessories-e-commerce-website",
+  "skincare-e-commerce-website",
   "personal-portfolio-developer-portfolio",
 ];
 
 export function tourOf(items: WorkItem[], featured: string[]) {
-  const picked = [...new Set([...TOUR, ...featured])].flatMap((slug) => items.filter((item) => item.slug === slug));
-  return (picked.length ? picked : items).slice(0, 5);
+  const picked = (featured.length ? featured : TOUR).flatMap((slug) => items.filter((item) => item.slug === slug));
+  return (picked.length ? picked : items).slice(0, OPENING);
 }
